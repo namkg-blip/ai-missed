@@ -1,0 +1,7 @@
+.env
+cache/
+site/
+site.tmp/
+api_calls.csv
+*.pyc
+__pycache__/
