@@ -1,0 +1,55 @@
+# 주 1회 GenRank 값을 받아 사이트를 다시 만들고 GitHub Pages 에 올린다.
+# 한국 지수는 일요일에 바뀌므로 월요일과 화요일(한도가 하루 100건이라 이틀에 나눠 받음)에 돈다.
+name: weekly
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 21 * * 0"   # 월요일 06:00 KST
+    - cron: "0 21 * * 1"   # 화요일 06:00 KST
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency: { group: pages, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk && pip install pillow
+      - id: week
+        run: echo "tag=$(TZ=Asia/Seoul date -d 'last sunday' +%Gw%V)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: cache
+          key: genrank-${{ steps.week.outputs.tag }}-${{ github.run_id }}
+          restore-keys: genrank-${{ steps.week.outputs.tag }}-
+      - name: GenRank 값 받기
+        # 올릴 때(push)는 저장된 값으로만 만들고, 주간 실행 때만 새로 받는다
+        if: github.event_name != 'push'
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+          GR_WEEK: ${{ steps.week.outputs.tag }}
+          GR_BUDGET: "30"
+        run: python -X utf8 refresh.py
+      - name: 받은 값 저장소에 남기기
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/genrank.json
+          git diff --cached --quiet || (git commit -m "주간 GenRank 값 갱신 [skip ci]" && git push)
+      - name: 사이트 만들기
+        env:
+          BASE_URL: ${{ vars.BASE_URL || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
+          CARD_FONT: /usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc
+        run: python -X utf8 build_site.py
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - id: deploy
+        uses: actions/deploy-pages@v4
