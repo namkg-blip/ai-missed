@@ -1,5 +1,5 @@
 # 주 1회 GenRank 값을 받아 사이트를 다시 만들고 GitHub Pages 에 올린다.
-# 한국 지수는 일요일에 바뀌므로 월요일과 화요일(한도가 하루 100건이라 이틀에 나눠 받음)에 돈다.
+# 한국 지수는 일요일에 바뀌므로 월요일부터 수요일까지(한도가 하루 100건이라 사흘에 나눠 받음) 돈다.
 name: weekly
 on:
   push:
@@ -7,6 +7,7 @@ on:
   schedule:
     - cron: "0 21 * * 0"   # 월요일 06:00 KST
     - cron: "0 21 * * 1"   # 화요일 06:00 KST
+    - cron: "0 21 * * 2"   # 수요일 06:00 KST
   workflow_dispatch:
 permissions:
   contents: write
