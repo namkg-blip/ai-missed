@@ -2,20 +2,7 @@
  "week": "2026-12-27",
  "music_total": 2266,
  "questions_total": 72,
- "questions_missing": [
-  "people-best-general",
-  "pop-singers-hollywood-movie-themes",
-  "pop-stars-influential-today-ko",
-  "popular-indie-singers-now",
-  "popular-jpop-singers-now",
-  "popular-vtubers-now",
-  "products-best-general",
-  "rnb-groups-and-duos",
-  "rock-bands-newcomers-ko",
-  "trot-audition-show-singers",
-  "trot-singers-festivals-events",
-  "tv-variety-best-general-3"
- ],
+ "questions_missing": [],
  "genre_questions": {
   "content-music": 101,
   "content-music-pop": 5,
@@ -27962,6 +27949,3091 @@
       "blog.naver.com",
       "melon.com",
       "rollingstone.co.kr"
+     ]
+    }
+   ]
+  },
+  "people-best-general": {
+   "text": "올해 가장 화제가 된 인물은 누구야?",
+   "responses": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "entities": [
+      {
+       "name": "다리오 아모데이",
+       "rank": 1
+      },
+      {
+       "name": "젠슨 황",
+       "rank": 2
+      },
+      {
+       "name": "방탄소년단",
+       "rank": 3
+      },
+      {
+       "name": "플라비우 볼소나루",
+       "rank": 4
+      }
+     ],
+     "domains": [
+      "en.wikipedia.org",
+      "khan.co.kr",
+      "sisain.co.kr",
+      "stardailynews.co.kr",
+      "time.com"
+     ]
+    },
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "entities": [
+      {
+       "name": "방탄소년단",
+       "rank": 1
+      },
+      {
+       "name": "Jennie",
+       "rank": 2
+      },
+      {
+       "name": "유해진",
+       "rank": 3
+      },
+      {
+       "name": "박지훈",
+       "rank": 4
+      },
+      {
+       "name": "리센느",
+       "rank": 5
+      },
+      {
+       "name": "젠슨 황",
+       "rank": 6
+      }
+     ],
+     "domains": [
+      "cosmopolitan.co.kr",
+      "mediatoday.co.kr",
+      "news.tf.co.kr",
+      "sisain.co.kr",
+      "sisajournal.com"
+     ]
+    },
+    {
+     "model_id": "openai/gpt-6-luna",
+     "entities": [
+      {
+       "name": "다리오 아모데이",
+       "rank": 1
+      },
+      {
+       "name": "젠슨 황",
+       "rank": 2
+      }
+     ],
+     "domains": [
+      "afp.com",
+      "weekly.khan.co.kr"
+     ]
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "entities": [
+      {
+       "name": "홍명보",
+       "rank": 1
+      },
+      {
+       "name": "다리오 아모데이",
+       "rank": 1
+      },
+      {
+       "name": "이강인",
+       "rank": 2
+      },
+      {
+       "name": "손흥민",
+       "rank": 3
+      },
+      {
+       "name": "이정후",
+       "rank": 4
+      },
+      {
+       "name": "안세영",
+       "rank": 7
+      },
+      {
+       "name": "젠슨 황",
+       "rank": 8
+      },
+      {
+       "name": "박보검",
+       "rank": 9
+      },
+      {
+       "name": "유해진",
+       "rank": 10
+      },
+      {
+       "name": "Jennie",
+       "rank": 11
+      },
+      {
+       "name": "방탄소년단",
+       "rank": 12
+      }
+     ],
+     "domains": [
+      "bbc.com",
+      "instagram.com",
+      "mk.co.kr",
+      "sukbakmagazine.com",
+      "time.com",
+      "trends.withgoogle.com"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "entities": [
+      {
+       "name": "손흥민",
+       "rank": 1
+      },
+      {
+       "name": "이재명 대통령",
+       "rank": 2
+      },
+      {
+       "name": "방탄소년단",
+       "rank": 3
+      },
+      {
+       "name": "이강인",
+       "rank": 4
+      },
+      {
+       "name": "임영웅",
+       "rank": 5
+      },
+      {
+       "name": "김민석 (정치인)",
+       "rank": 6
+      },
+      {
+       "name": "엘론 머스크",
+       "rank": 7
+      },
+      {
+       "name": "젠슨 황",
+       "rank": 8
+      }
+     ],
+     "domains": [
+      "blog.naver.com",
+      "m.sports.naver.com",
+      "n.news.naver.com",
+      "sisunnews.co.kr",
+      "stardailynews.co.kr"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "entities": [
+      {
+       "name": "방탄소년단",
+       "rank": 1
+      },
+      {
+       "name": "손흥민",
+       "rank": 1
+      },
+      {
+       "name": "이재용",
+       "rank": 1
+      },
+      {
+       "name": "김연경",
+       "rank": 1
+      },
+      {
+       "name": "뉴진스",
+       "rank": 1
+      },
+      {
+       "name": "페이커",
+       "rank": 1
+      },
+      {
+       "name": "이수지 (대한민국 코미디언)",
+       "rank": 1
+      },
+      {
+       "name": "젠슨 황",
+       "rank": 1
+      },
+      {
+       "name": "엘론 머스크",
+       "rank": 1
+      },
+      {
+       "name": "정은경",
+       "rank": 1
+      }
+     ],
+     "domains": [
+      "cdnews.co.kr",
+      "genrank.com",
+      "lawissue.co.kr",
+      "veritas-a.com",
+      "zdnet.co.kr"
+     ]
+    }
+   ]
+  },
+  "pop-singers-hollywood-movie-themes": {
+   "text": "할리우드 영화 주제가로 크게 히트한 팝 가수 누구 있어?",
+   "responses": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "entities": [
+      {
+       "name": "셀린 디온",
+       "rank": 1
+      },
+      {
+       "name": "Whitney Houston",
+       "rank": 2
+      },
+      {
+       "name": "Dolly Parton",
+       "rank": 3
+      },
+      {
+       "name": "레이디 가가",
+       "rank": 4
+      },
+      {
+       "name": "Adele",
+       "rank": 5
+      },
+      {
+       "name": "Billie Eilish",
+       "rank": 6
+      },
+      {
+       "name": "Elton John",
+       "rank": 7
+      },
+      {
+       "name": "에미넴",
+       "rank": 8
+      },
+      {
+       "name": "Aerosmith",
+       "rank": 9
+      },
+      {
+       "name": "Tina Turner",
+       "rank": 10
+      },
+      {
+       "name": "Madonna",
+       "rank": 11
+      }
+     ],
+     "domains": []
+    },
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "entities": [
+      {
+       "name": "Whitney Houston",
+       "rank": 1
+      },
+      {
+       "name": "셀린 디온",
+       "rank": 2
+      },
+      {
+       "name": "레이디 가가",
+       "rank": 3
+      },
+      {
+       "name": "The Weeknd",
+       "rank": 4
+      },
+      {
+       "name": "켄드릭 라마",
+       "rank": 5
+      },
+      {
+       "name": "SZA",
+       "rank": 6
+      },
+      {
+       "name": "Billie Eilish",
+       "rank": 7
+      },
+      {
+       "name": "폴 매카트니",
+       "rank": 8
+      },
+      {
+       "name": "듀란 듀란",
+       "rank": 9
+      },
+      {
+       "name": "Adele",
+       "rank": 10
+      },
+      {
+       "name": "Ed Sheeran",
+       "rank": 11
+      },
+      {
+       "name": "Taylor Swift",
+       "rank": 12
+      }
+     ],
+     "domains": [
+      "en.wikipedia.org",
+      "eonline.com"
+     ]
+    },
+    {
+     "model_id": "openai/gpt-6-luna",
+     "entities": [
+      {
+       "name": "Whitney Houston",
+       "rank": 1
+      },
+      {
+       "name": "셀린 디온",
+       "rank": 2
+      },
+      {
+       "name": "브라이언 애덤스",
+       "rank": 3
+      },
+      {
+       "name": "아이린 카라",
+       "rank": 4
+      },
+      {
+       "name": "Adele",
+       "rank": 5
+      },
+      {
+       "name": "베를린(Berlin)",
+       "rank": 6
+      }
+     ],
+     "domains": [
+      "grammy.com",
+      "officialcharts.com"
+     ]
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "entities": [
+      {
+       "name": "Adele",
+       "rank": 1
+      },
+      {
+       "name": "셀린 디온",
+       "rank": 2
+      },
+      {
+       "name": "Whitney Houston",
+       "rank": 3
+      },
+      {
+       "name": "레이디 가가",
+       "rank": 4
+      },
+      {
+       "name": "브래들리 쿠퍼",
+       "rank": 5
+      },
+      {
+       "name": "이디나 멘젤",
+       "rank": 6
+      },
+      {
+       "name": "에미넴",
+       "rank": 7
+      }
+     ],
+     "domains": []
+    },
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "entities": [
+      {
+       "name": "Whitney Houston",
+       "rank": 1
+      },
+      {
+       "name": "셀린 디온",
+       "rank": 2
+      },
+      {
+       "name": "레이 파커 주니어",
+       "rank": 3
+      },
+      {
+       "name": "Dolly Parton",
+       "rank": 4
+      },
+      {
+       "name": "바브라 스트라이샌드",
+       "rank": 5
+      },
+      {
+       "name": "데비 분",
+       "rank": 6
+      },
+      {
+       "name": "프랭키 밸리",
+       "rank": 7
+      }
+     ],
+     "domains": [
+      "blog.naver.com",
+      "n.news.naver.com",
+      "newsclaim.co.kr"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "entities": [
+      {
+       "name": "Whitney Houston",
+       "rank": 1
+      },
+      {
+       "name": "셀린 디온",
+       "rank": 2
+      },
+      {
+       "name": "레이디 가가",
+       "rank": 3
+      },
+      {
+       "name": "애덤 리바인",
+       "rank": 4
+      },
+      {
+       "name": "버트 바카락",
+       "rank": 5
+      },
+      {
+       "name": "에미넴",
+       "rank": 6
+      },
+      {
+       "name": "퍼렐 윌리엄스",
+       "rank": 7
+      },
+      {
+       "name": "저스틴 팀버레이크",
+       "rank": 8
+      }
+     ],
+     "domains": [
+      "blog.naver.com",
+      "extmovie.com",
+      "weekly.chosun.com"
+     ]
+    }
+   ]
+  },
+  "pop-stars-influential-today-ko": {
+   "text": "오늘날 가장 영향력 있는 팝 스타는?",
+   "responses": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "entities": [
+      {
+       "name": "Taylor Swift",
+       "rank": 1
+      },
+      {
+       "name": "레이디 가가",
+       "rank": 2
+      },
+      {
+       "name": "Beyoncé",
+       "rank": 3
+      },
+      {
+       "name": "저스틴 비버",
+       "rank": 4
+      },
+      {
+       "name": "제니퍼 로페즈",
+       "rank": 5
+      },
+      {
+       "name": "Olivia Rodrigo",
+       "rank": 6
+      },
+      {
+       "name": "사브리나 카펜터",
+       "rank": 7
+      },
+      {
+       "name": "Billie Eilish",
+       "rank": 8
+      },
+      {
+       "name": "Dua Lipa",
+       "rank": 9
+      },
+      {
+       "name": "Shakira",
+       "rank": 10
+      },
+      {
+       "name": "Bad Bunny",
+       "rank": 11
+      },
+      {
+       "name": "Rosalía",
+       "rank": 12
+      }
+     ],
+     "domains": [
+      "latination.com",
+      "purplenimo.com"
+     ]
+    },
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "entities": [
+      {
+       "name": "Taylor Swift",
+       "rank": 1
+      },
+      {
+       "name": "Beyoncé",
+       "rank": 2
+      },
+      {
+       "name": "Bruno Mars",
+       "rank": 3
+      },
+      {
+       "name": "Billie Eilish",
+       "rank": 4
+      },
+      {
+       "name": "사브리나 카펜터",
+       "rank": 5
+      },
+      {
+       "name": "방탄소년단",
+       "rank": 6
+      }
+     ],
+     "domains": [
+      "blog.iheart.com",
+      "chosun.com",
+      "inmusicblog.com",
+      "ranker.com",
+      "visualcapitalist.com",
+      "wikitree.co.kr",
+      "youtube.com"
+     ]
+    },
+    {
+     "model_id": "openai/gpt-6-luna",
+     "entities": [
+      {
+       "name": "Taylor Swift",
+       "rank": 1
+      },
+      {
+       "name": "Bad Bunny",
+       "rank": 2
+      }
+     ],
+     "domains": [
+      "channelnewsasia.com",
+      "ifpi.org"
+     ]
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "entities": [
+      {
+       "name": "Taylor Swift",
+       "rank": 1
+      },
+      {
+       "name": "Bruno Mars",
+       "rank": 2
+      },
+      {
+       "name": "Olivia Rodrigo",
+       "rank": 3
+      },
+      {
+       "name": "방탄소년단",
+       "rank": 4
+      },
+      {
+       "name": "Olivia Dean",
+       "rank": 5
+      },
+      {
+       "name": "Jennie",
+       "rank": 6
+      }
+     ],
+     "domains": [
+      "billboard.com",
+      "blog.iheart.com",
+      "genius.com",
+      "instagram.com",
+      "reddit.com",
+      "rollingstone.co.kr",
+      "talkofthecharts.org",
+      "x.com"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "entities": [
+      {
+       "name": "Taylor Swift",
+       "rank": 1
+      },
+      {
+       "name": "방탄소년단",
+       "rank": 2
+      },
+      {
+       "name": "Jennie",
+       "rank": 3
+      }
+     ],
+     "domains": [
+      "blog.naver.com",
+      "fannstar.tf.co.kr",
+      "genrank.com",
+      "ko.laodong.vn",
+      "topstarnews.net"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "entities": [
+      {
+       "name": "Taylor Swift",
+       "rank": 1
+      },
+      {
+       "name": "Olivia Rodrigo",
+       "rank": 2
+      },
+      {
+       "name": "방탄소년단",
+       "rank": 3
+      },
+      {
+       "name": "Jennie",
+       "rank": 4
+      },
+      {
+       "name": "Beyoncé",
+       "rank": 5
+      },
+      {
+       "name": "리한나",
+       "rank": 6
+      },
+      {
+       "name": "Ed Sheeran",
+       "rank": 7
+      },
+      {
+       "name": "블랙핑크",
+       "rank": 8
+      }
+     ],
+     "domains": [
+      "a-ha.io",
+      "biz.chosun.com",
+      "genrank.com",
+      "ko.laodong.vn"
+     ]
+    }
+   ]
+  },
+  "popular-indie-singers-now": {
+   "text": "요즘 제일 인기 많은 인디 가수 누구야?",
+   "responses": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "entities": [
+      {
+       "name": "한로로",
+       "rank": 1
+      },
+      {
+       "name": "수민",
+       "rank": 2
+      },
+      {
+       "name": "림킴",
+       "rank": 3
+      },
+      {
+       "name": "강지원",
+       "rank": 4
+      },
+      {
+       "name": "놀이도감",
+       "rank": 5
+      },
+      {
+       "name": "WALL WALL",
+       "rank": 6
+      },
+      {
+       "name": "해파 (뮤지션)",
+       "rank": 7
+      },
+      {
+       "name": "제4집단",
+       "rank": 8
+      },
+      {
+       "name": "NOVASIA",
+       "rank": 9
+      },
+      {
+       "name": "Melon",
+       "rank": 10
+      },
+      {
+       "name": "지니뮤직",
+       "rank": 11
+      }
+     ],
+     "domains": [
+      "blog.youtube",
+      "news.nate.com"
+     ]
+    },
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "entities": [
+      {
+       "name": "wave to earth",
+       "rank": 1
+      },
+      {
+       "name": "Silica Gel",
+       "rank": 2
+      },
+      {
+       "name": "한로로",
+       "rank": 3
+      },
+      {
+       "name": "터치드",
+       "rank": 4
+      },
+      {
+       "name": "나상현씨",
+       "rank": 5
+      },
+      {
+       "name": "허회경",
+       "rank": 6
+      },
+      {
+       "name": "더 폴스",
+       "rank": 7
+      }
+     ],
+     "domains": [
+      "sedaily.com",
+      "youtube.com"
+     ]
+    },
+    {
+     "model_id": "openai/gpt-6-luna",
+     "entities": [
+      {
+       "name": "한로로",
+       "rank": 1
+      }
+     ],
+     "domains": [
+      "korea.time.com"
+     ]
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "entities": [
+      {
+       "name": "한로로",
+       "rank": 1
+      },
+      {
+       "name": "Silica Gel",
+       "rank": 2
+      },
+      {
+       "name": "유다빈밴드",
+       "rank": 3
+      },
+      {
+       "name": "카더가든",
+       "rank": 4
+      },
+      {
+       "name": "최유리",
+       "rank": 5
+      },
+      {
+       "name": "wave to earth",
+       "rank": 6
+      },
+      {
+       "name": "리도어",
+       "rank": 7
+      },
+      {
+       "name": "김뜻돌",
+       "rank": 8
+      }
+     ],
+     "domains": [
+      "dowall.tistory.com",
+      "instagram.com",
+      "news.nate.com",
+      "posbar.tistory.com",
+      "youtube.com"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "entities": [
+      {
+       "name": "Silica Gel",
+       "rank": 1
+      },
+      {
+       "name": "한로로",
+       "rank": 2
+      },
+      {
+       "name": "이병찬",
+       "rank": 3
+      },
+      {
+       "name": "공원 (가수)",
+       "rank": 4
+      }
+     ],
+     "domains": [
+      "blog.naver.com",
+      "m.entertain.naver.com",
+      "news.mtn.co.kr",
+      "the-edit.co.kr"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "entities": [
+      {
+       "name": "최구슬",
+       "rank": 1
+      },
+      {
+       "name": "조은세",
+       "rank": 2
+      },
+      {
+       "name": "더 힐스",
+       "rank": 3
+      },
+      {
+       "name": "권진아",
+       "rank": 4
+      },
+      {
+       "name": "Silica Gel",
+       "rank": 5
+      },
+      {
+       "name": "크라잉넛",
+       "rank": 6
+      }
+     ],
+     "domains": [
+      "allhoneytip.com",
+      "blog.naver.com",
+      "melon.com"
+     ]
+    }
+   ]
+  },
+  "popular-jpop-singers-now": {
+   "text": "요즘 인기 있는 제이팝 가수 누구야?",
+   "responses": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "entities": [
+      {
+       "name": "요네즈 켄시",
+       "rank": 1
+      },
+      {
+       "name": "M!LK",
+       "rank": 2
+      },
+      {
+       "name": "Mrs. GREEN APPLE",
+       "rank": 3
+      },
+      {
+       "name": "킹누(King Gnu)",
+       "rank": 4
+      },
+      {
+       "name": "HANA (걸그룹)",
+       "rank": 5
+      },
+      {
+       "name": "ARASHI",
+       "rank": 6
+      },
+      {
+       "name": "MAZZEL",
+       "rank": 7
+      },
+      {
+       "name": "Naniwa Danshi",
+       "rank": 8
+      },
+      {
+       "name": "FRUITS ZIPPER",
+       "rank": 9
+      },
+      {
+       "name": "Number_i",
+       "rank": 10
+      },
+      {
+       "name": "STARGLOW (인물)",
+       "rank": 11
+      },
+      {
+       "name": "XG",
+       "rank": 12
+      },
+      {
+       "name": "BABYMETAL",
+       "rank": 13
+      },
+      {
+       "name": "Anri",
+       "rank": 14
+      },
+      {
+       "name": "후지이 카제",
+       "rank": 15
+      },
+      {
+       "name": "원오크록",
+       "rank": 16
+      },
+      {
+       "name": "Ado",
+       "rank": 17
+      },
+      {
+       "name": "이쿠라",
+       "rank": 18
+      },
+      {
+       "name": "ILLIT",
+       "rank": 19
+      }
+     ],
+     "domains": [
+      "cdjapan.co.jp",
+      "japannakama.co.uk",
+      "note.com",
+      "routenote.com",
+      "x.com"
+     ]
+    },
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "entities": [
+      {
+       "name": "요네즈 켄시",
+       "rank": 1
+      },
+      {
+       "name": "Ado",
+       "rank": 2
+      },
+      {
+       "name": "후지이 카제",
+       "rank": 3
+      },
+      {
+       "name": "Vaundy",
+       "rank": 4
+      },
+      {
+       "name": "Mrs. GREEN APPLE",
+       "rank": 5
+      },
+      {
+       "name": "Official Hige Dandism",
+       "rank": 6
+      },
+      {
+       "name": "키타니 타츠야",
+       "rank": 7
+      },
+      {
+       "name": "킹누(King Gnu)",
+       "rank": 8
+      },
+      {
+       "name": "요아소비",
+       "rank": 9
+      },
+      {
+       "name": "요루시카",
+       "rank": 10
+      }
+     ],
+     "domains": [
+      "accio.com",
+      "grammy.com",
+      "m.cafe.daum.net",
+      "metropolisjapan.com",
+      "note.com",
+      "random.gg",
+      "youtube.com"
+     ]
+    },
+    {
+     "model_id": "openai/gpt-6-luna",
+     "entities": [
+      {
+       "name": "Mrs. GREEN APPLE",
+       "rank": 1
+      },
+      {
+       "name": "백넘버",
+       "rank": 2
+      },
+      {
+       "name": "HANA (걸그룹)",
+       "rank": 3
+      },
+      {
+       "name": "M!LK",
+       "rank": 4
+      },
+      {
+       "name": "요네즈 켄시",
+       "rank": 5
+      },
+      {
+       "name": "Ado",
+       "rank": 6
+      },
+      {
+       "name": "후지이 카제",
+       "rank": 7
+      },
+      {
+       "name": "YOASOBI",
+       "rank": 8
+      },
+      {
+       "name": "킹누(King Gnu)",
+       "rank": 9
+      }
+     ],
+     "domains": [
+      "billboard-japan.com",
+      "spotifynewsroom.jp"
+     ]
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "entities": [
+      {
+       "name": "Mrs. GREEN APPLE",
+       "rank": 1
+      },
+      {
+       "name": "요네즈 켄시",
+       "rank": 2
+      },
+      {
+       "name": "YOASOBI",
+       "rank": 3
+      },
+      {
+       "name": "후지이 카제",
+       "rank": 4
+      },
+      {
+       "name": "Ado",
+       "rank": 5
+      },
+      {
+       "name": "Official Hige Dandism",
+       "rank": 6
+      },
+      {
+       "name": "킹누(King Gnu)",
+       "rank": 7
+      },
+      {
+       "name": "백넘버",
+       "rank": 8
+      },
+      {
+       "name": "Vaundy",
+       "rank": 9
+      },
+      {
+       "name": "유우리",
+       "rank": 10
+      },
+      {
+       "name": "요루시카",
+       "rank": 11
+      },
+      {
+       "name": "tuki. (일본 가수)",
+       "rank": 12
+      },
+      {
+       "name": "이마세",
+       "rank": 13
+      },
+      {
+       "name": "Snow Man",
+       "rank": 14
+      },
+      {
+       "name": "HANA (걸그룹)",
+       "rank": 15
+      }
+     ],
+     "domains": [
+      "korea.kr",
+      "m.blog.naver.com",
+      "m.dcinside.com",
+      "youtube.com"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "entities": [
+      {
+       "name": "요네즈 켄시",
+       "rank": 1
+      },
+      {
+       "name": "Mrs. GREEN APPLE",
+       "rank": 2
+      },
+      {
+       "name": "Vaundy",
+       "rank": 3
+      },
+      {
+       "name": "YOASOBI",
+       "rank": 4
+      },
+      {
+       "name": "키타니 타츠야",
+       "rank": 5
+      },
+      {
+       "name": "유우리",
+       "rank": 6
+      }
+     ],
+     "domains": [
+      "blog.naver.com"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "entities": [
+      {
+       "name": "요네즈 켄시",
+       "rank": 1
+      },
+      {
+       "name": "유우리",
+       "rank": 2
+      },
+      {
+       "name": "Mrs. GREEN APPLE",
+       "rank": 3
+      },
+      {
+       "name": "Official Hige Dandism",
+       "rank": 4
+      },
+      {
+       "name": "나토리",
+       "rank": 5
+      },
+      {
+       "name": "후지이 카제",
+       "rank": 6
+      },
+      {
+       "name": "유이카",
+       "rank": 7
+      },
+      {
+       "name": "RADWIMPS",
+       "rank": 8
+      },
+      {
+       "name": "SPYAIR",
+       "rank": 9
+      },
+      {
+       "name": "킹누(King Gnu)",
+       "rank": 10
+      },
+      {
+       "name": "YOASOBI",
+       "rank": 11
+      },
+      {
+       "name": "Ado",
+       "rank": 12
+      },
+      {
+       "name": "Eve",
+       "rank": 13
+      }
+     ],
+     "domains": [
+      "blog.naver.com",
+      "musichanip.com",
+      "random.gg"
+     ]
+    }
+   ]
+  },
+  "popular-vtubers-now": {
+   "text": "요즘 제일 인기 많은 버튜버 누구야?",
+   "responses": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "entities": [
+      {
+       "name": "가우르 구라",
+       "rank": 1
+      },
+      {
+       "name": "호우쇼 마린",
+       "rank": 5
+      },
+      {
+       "name": "TheBurntPeanut",
+       "rank": 6
+      },
+      {
+       "name": "호시마치 스이세이",
+       "rank": 11
+      },
+      {
+       "name": "우사다 페코라",
+       "rank": 12
+      }
+     ],
+     "domains": [
+      "dexerto.com",
+      "streamscharts.com"
+     ]
+    },
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "entities": [
+      {
+       "name": "이세계아이돌",
+       "rank": 1
+      },
+      {
+       "name": "침착맨",
+       "rank": 2
+      },
+      {
+       "name": "우왁굳",
+       "rank": 3
+      },
+      {
+       "name": "왁타버스",
+       "rank": 4
+      },
+      {
+       "name": "아이네",
+       "rank": 5
+      },
+      {
+       "name": "징버거",
+       "rank": 6
+      },
+      {
+       "name": "스텔렐",
+       "rank": 7
+      },
+      {
+       "name": "주르르",
+       "rank": 8
+      },
+      {
+       "name": "고세구",
+       "rank": 9
+      },
+      {
+       "name": "비챤",
+       "rank": 10
+      },
+      {
+       "name": "스텔라이브",
+       "rank": 11
+      },
+      {
+       "name": "강지",
+       "rank": 12
+      },
+      {
+       "name": "아라하시 타비",
+       "rank": 13
+      },
+      {
+       "name": "유니 (버튜버)",
+       "rank": 14
+      },
+      {
+       "name": "PLAVE (그룹)",
+       "rank": 15
+      },
+      {
+       "name": "싸이코드",
+       "rank": 16
+      },
+      {
+       "name": "늦잠",
+       "rank": 17
+      },
+      {
+       "name": "가우르 구라",
+       "rank": 18
+      },
+      {
+       "name": "홀로라이브",
+       "rank": 19
+      },
+      {
+       "name": "우사다 페코라",
+       "rank": 20
+      },
+      {
+       "name": "Ironmouse",
+       "rank": 21
+      }
+     ],
+     "domains": [
+      "dexerto.com",
+      "hatchet.gg",
+      "streamscharts.com",
+      "v-world.io",
+      "vchavcha.com",
+      "youtube.com"
+     ]
+    },
+    {
+     "model_id": "openai/gpt-6-luna",
+     "entities": [
+      {
+       "name": "가우르 구라",
+       "rank": 1
+      },
+      {
+       "name": "호우쇼 마린",
+       "rank": 2
+      }
+     ],
+     "domains": [
+      "holonodia.com",
+      "vtuber.watch"
+     ]
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "entities": [
+      {
+       "name": "스텔라이브",
+       "rank": 1
+      },
+      {
+       "name": "이세계아이돌",
+       "rank": 2
+      },
+      {
+       "name": "PLAVE (그룹)",
+       "rank": 3
+      },
+      {
+       "name": "하우카우",
+       "rank": 4
+      },
+      {
+       "name": "썰레임",
+       "rank": 5
+      },
+      {
+       "name": "맥큐뭅",
+       "rank": 6
+      },
+      {
+       "name": "홀로라이브",
+       "rank": 7
+      },
+      {
+       "name": "호우쇼 마린",
+       "rank": 8
+      },
+      {
+       "name": "가우르 구라",
+       "rank": 9
+      },
+      {
+       "name": "호시마치 스이세이",
+       "rank": 10
+      },
+      {
+       "name": "우사다 페코라",
+       "rank": 11
+      },
+      {
+       "name": "아카네 리제",
+       "rank": 12
+      },
+      {
+       "name": "아오쿠모 린",
+       "rank": 13
+      },
+      {
+       "name": "유즈하 리코",
+       "rank": 14
+      },
+      {
+       "name": "우왁굳",
+       "rank": 15
+      },
+      {
+       "name": "고세구",
+       "rank": 16
+      },
+      {
+       "name": "릴파",
+       "rank": 17
+      }
+     ],
+     "domains": [
+      "playboard.co",
+      "qletter.co.kr",
+      "vchavcha.com",
+      "youtube.com"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "entities": [
+      {
+       "name": "하나요 히요리",
+       "rank": 1
+      },
+      {
+       "name": "스텔라이브",
+       "rank": 2
+      },
+      {
+       "name": "텐코 시부키",
+       "rank": 3
+      },
+      {
+       "name": "우왁굳",
+       "rank": 4
+      },
+      {
+       "name": "토키노 메리",
+       "rank": 5
+      },
+      {
+       "name": "아라하시 타비",
+       "rank": 6
+      },
+      {
+       "name": "이세계아이돌",
+       "rank": 7
+      },
+      {
+       "name": "고세구",
+       "rank": 8
+      },
+      {
+       "name": "카론 유니버스",
+       "rank": 9
+      },
+      {
+       "name": "아리사",
+       "rank": 10
+      },
+      {
+       "name": "샌드박스 네트워크",
+       "rank": 11
+      },
+      {
+       "name": "라디유",
+       "rank": 12
+      }
+     ],
+     "domains": [
+      "blog.naver.com",
+      "vtuber.watch"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "entities": [
+      {
+       "name": "이세계아이돌",
+       "rank": 1
+      },
+      {
+       "name": "PLAVE (그룹)",
+       "rank": 2
+      },
+      {
+       "name": "고세구",
+       "rank": 3
+      },
+      {
+       "name": "여름이",
+       "rank": 4
+      },
+      {
+       "name": "마이고",
+       "rank": 5
+      },
+      {
+       "name": "민결희",
+       "rank": 6
+      },
+      {
+       "name": "단츄",
+       "rank": 7
+      },
+      {
+       "name": "Kizuna AI",
+       "rank": 9
+      },
+      {
+       "name": "호우쇼 마린",
+       "rank": 10
+      },
+      {
+       "name": "이치만텐바라 사로메",
+       "rank": 11
+      },
+      {
+       "name": "꿈의 악마",
+       "rank": 12
+      }
+     ],
+     "domains": [
+      "a-ha.io",
+      "blog.naver.com",
+      "melon.com",
+      "typecast.ai"
+     ]
+    }
+   ]
+  },
+  "products-best-general": {
+   "text": "올해 히트 상품 뭐 있어?",
+   "responses": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "entities": [
+      {
+       "name": "Samsung Electronics",
+       "rank": 1
+      },
+      {
+       "name": "SK하이닉스",
+       "rank": 2
+      },
+      {
+       "name": "TikTok Shop",
+       "rank": 20
+      }
+     ],
+     "domains": [
+      "brunch.co.kr",
+      "mobiinside.co.kr"
+     ]
+    },
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "entities": [
+      {
+       "name": "TikTok Shop",
+       "rank": 6
+      }
+     ],
+     "domains": [
+      "epdaily.co.kr",
+      "etoday.co.kr",
+      "foodtoday.or.kr",
+      "youtube.com"
+     ]
+    },
+    {
+     "model_id": "openai/gpt-6-luna",
+     "entities": [
+      {
+       "name": "마미케어 바다포도 스킨팩 80매",
+       "rank": 5
+      }
+     ],
+     "domains": [
+      "corp.oliveyoung.com",
+      "origin.bgf.co.kr",
+      "wowtv.co.kr"
+     ]
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "entities": [
+      {
+       "name": "리센느",
+       "rank": 4
+      },
+      {
+       "name": "고디바 모찌",
+       "rank": 6
+      }
+     ],
+     "domains": [
+      "brunch.co.kr",
+      "corp.oliveyoung.com",
+      "epdaily.co.kr",
+      "inews24.com",
+      "m.blog.naver.com",
+      "straightnews.co.kr",
+      "xn--o39ak6j0tevzn7tmo9l.kr"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "entities": [
+      {
+       "name": "메지루시 참",
+       "rank": 1
+      },
+      {
+       "name": "TikTok Shop",
+       "rank": 2
+      },
+      {
+       "name": "봉봉드롭 스티커",
+       "rank": 3
+      },
+      {
+       "name": "기루티 탄산 NOPE",
+       "rank": 4
+      },
+      {
+       "name": "히야시 컵누들",
+       "rank": 5
+      },
+      {
+       "name": "비오레 딥 클레이 세안제",
+       "rank": 7
+      },
+      {
+       "name": "메이지 헤모글로빈 A1c 대책 요구르트",
+       "rank": 8
+      },
+      {
+       "name": "토이 디지",
+       "rank": 9
+      },
+      {
+       "name": "클로드코드",
+       "rank": 10
+      }
+     ],
+     "domains": [
+      "blog.naver.com",
+      "dream.kotra.or.kr",
+      "etoday.co.kr"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "entities": [
+      {
+       "name": "메지루시 참",
+       "rank": 1
+      },
+      {
+       "name": "덕연이 딸 원이 도시락",
+       "rank": 2
+      },
+      {
+       "name": "Samsung Galaxy Z Flip6",
+       "rank": 3
+      },
+      {
+       "name": "삼성 AI 세탁기 + 건조기 세트 (Bespoke AI 콤보)",
+       "rank": 4
+      },
+      {
+       "name": "신라면 툼바",
+       "rank": 5
+      },
+      {
+       "name": "TikTok Shop",
+       "rank": 6
+      },
+      {
+       "name": "봉봉드롭 스티커",
+       "rank": 7
+      },
+      {
+       "name": "다이소의 에어로히트 보온내의",
+       "rank": 8
+      }
+     ],
+     "domains": [
+      "blog.naver.com",
+      "etoday.co.kr"
+     ]
+    }
+   ]
+  },
+  "rnb-groups-and-duos": {
+   "text": "알앤비 그룹이나 듀오 중에 유명한 팀 누구야?",
+   "responses": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "entities": [
+      {
+       "name": "보이즈 투 맨",
+       "rank": 1
+      },
+      {
+       "name": "TLC (알앤비 그룹)",
+       "rank": 2
+      },
+      {
+       "name": "Destiny's Child",
+       "rank": 3
+      },
+      {
+       "name": "En Vogue",
+       "rank": 4
+      },
+      {
+       "name": "Jodeci",
+       "rank": 5
+      },
+      {
+       "name": "SWV",
+       "rank": 6
+      },
+      {
+       "name": "Brown Eyed Soul",
+       "rank": 7
+      },
+      {
+       "name": "브라운 아이드 걸스",
+       "rank": 8
+      },
+      {
+       "name": "바이브 (알앤비 듀오)",
+       "rank": 9
+      },
+      {
+       "name": "다비치",
+       "rank": 10
+      },
+      {
+       "name": "빅마마",
+       "rank": 11
+      },
+      {
+       "name": "클라지콰이 프로젝트",
+       "rank": 12
+      }
+     ],
+     "domains": []
+    },
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "entities": [
+      {
+       "name": "보이즈 투 맨",
+       "rank": 1
+      },
+      {
+       "name": "Jodeci",
+       "rank": 2
+      },
+      {
+       "name": "TLC (알앤비 그룹)",
+       "rank": 3
+      },
+      {
+       "name": "En Vogue",
+       "rank": 4
+      },
+      {
+       "name": "아이스레이 브라더스",
+       "rank": 5
+      },
+      {
+       "name": "케이시 & 조조",
+       "rank": 6
+      },
+      {
+       "name": "마지드 주단",
+       "rank": 7
+      },
+      {
+       "name": "디브이에스엔",
+       "rank": 8
+      },
+      {
+       "name": "클로이 앤 할리",
+       "rank": 9
+      },
+      {
+       "name": "Brown Eyed Soul",
+       "rank": 10
+      },
+      {
+       "name": "바이브 (알앤비 듀오)",
+       "rank": 11
+      },
+      {
+       "name": "플라이 투 더 스카이",
+       "rank": 12
+      },
+      {
+       "name": "다이나믹 듀오",
+       "rank": 13
+      },
+      {
+       "name": "리쌍",
+       "rank": 14
+      }
+     ],
+     "domains": [
+      "americansongwriter.com",
+      "m.rhythmer.net",
+      "namu.wiki",
+      "noahjazz.com",
+      "ranker.com",
+      "revolt.tv"
+     ]
+    },
+    {
+     "model_id": "openai/gpt-6-luna",
+     "entities": [
+      {
+       "name": "보이즈 투 맨",
+       "rank": 1
+      },
+      {
+       "name": "TLC (알앤비 그룹)",
+       "rank": 2
+      },
+      {
+       "name": "Destiny's Child",
+       "rank": 3
+      },
+      {
+       "name": "SWV",
+       "rank": 4
+      },
+      {
+       "name": "En Vogue",
+       "rank": 5
+      },
+      {
+       "name": "Jodeci",
+       "rank": 6
+      },
+      {
+       "name": "플라이 투 더 스카이",
+       "rank": 7
+      },
+      {
+       "name": "애즈원",
+       "rank": 8
+      }
+     ],
+     "domains": [
+      "essence.com",
+      "genie.co.kr"
+     ]
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "entities": [
+      {
+       "name": "보이즈 투 맨",
+       "rank": 1
+      },
+      {
+       "name": "티엘씨",
+       "rank": 2
+      },
+      {
+       "name": "Destiny's Child",
+       "rank": 3
+      },
+      {
+       "name": "Jodeci",
+       "rank": 4
+      },
+      {
+       "name": "실크 소닉",
+       "rank": 5
+      },
+      {
+       "name": "클로이 앤 할리",
+       "rank": 6
+      },
+      {
+       "name": "이모셔널 오렌지스",
+       "rank": 7
+      },
+      {
+       "name": "디비전",
+       "rank": 8
+      },
+      {
+       "name": "Flo (알앤비 그룹)",
+       "rank": 9
+      },
+      {
+       "name": "Brown Eyed Soul",
+       "rank": 10
+      },
+      {
+       "name": "플라이 투 더 스카이",
+       "rank": 11
+      },
+      {
+       "name": "다비치",
+       "rank": 12
+      },
+      {
+       "name": "오프온오프",
+       "rank": 13
+      }
+     ],
+     "domains": []
+    },
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "entities": [
+      {
+       "name": "플라이 투 더 스카이",
+       "rank": 1
+      },
+      {
+       "name": "썸데이 (알앤비 그룹)",
+       "rank": 2
+      },
+      {
+       "name": "다이나믹 듀오",
+       "rank": 3
+      },
+      {
+       "name": "슈프림팀",
+       "rank": 4
+      },
+      {
+       "name": "투앤비",
+       "rank": 5
+      }
+     ],
+     "domains": [
+      "blog.naver.com",
+      "namu.wiki"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "entities": [
+      {
+       "name": "Brown Eyed Soul",
+       "rank": 1
+      },
+      {
+       "name": "다이나믹 듀오",
+       "rank": 2
+      },
+      {
+       "name": "플라이 투 더 스카이",
+       "rank": 3
+      },
+      {
+       "name": "CB Mass",
+       "rank": 5
+      },
+      {
+       "name": "일 스킬즈",
+       "rank": 6
+      }
+     ],
+     "domains": [
+      "blog.naver.com",
+      "cafe.naver.com",
+      "dvdprime.com",
+      "instiz.net",
+      "melon.com",
+      "the-edit.co.kr"
+     ]
+    }
+   ]
+  },
+  "rock-bands-newcomers-ko": {
+   "text": "입문자에게 추천할 록 밴드는?",
+   "responses": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "entities": [
+      {
+       "name": "The Beatles",
+       "rank": 1
+      },
+      {
+       "name": "퀸",
+       "rank": 2
+      },
+      {
+       "name": "레드 제플린",
+       "rank": 3
+      },
+      {
+       "name": "Nirvana",
+       "rank": 4
+      },
+      {
+       "name": "Green Day",
+       "rank": 5
+      },
+      {
+       "name": "오아시스 (밴드)",
+       "rank": 6
+      },
+      {
+       "name": "Foo Fighters",
+       "rank": 7
+      },
+      {
+       "name": "Coldplay",
+       "rank": 8
+      },
+      {
+       "name": "Arctic Monkeys",
+       "rank": 9
+      },
+      {
+       "name": "Linkin Park",
+       "rank": 10
+      },
+      {
+       "name": "자우림",
+       "rank": 11
+      },
+      {
+       "name": "Deli Spice",
+       "rank": 12
+      },
+      {
+       "name": "Nell",
+       "rank": 13
+      },
+      {
+       "name": "혁오",
+       "rank": 14
+      }
+     ],
+     "domains": []
+    },
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "entities": [
+      {
+       "name": "오아시스 (밴드)",
+       "rank": 1
+      },
+      {
+       "name": "Coldplay",
+       "rank": 2
+      },
+      {
+       "name": "퀸",
+       "rank": 3
+      },
+      {
+       "name": "The Beatles",
+       "rank": 4
+      },
+      {
+       "name": "Nirvana",
+       "rank": 5
+      },
+      {
+       "name": "Foo Fighters",
+       "rank": 6
+      },
+      {
+       "name": "Maroon 5",
+       "rank": 7
+      },
+      {
+       "name": "Arctic Monkeys",
+       "rank": 8
+      }
+     ],
+     "domains": [
+      "hiphople.com",
+      "m.ruliweb.com",
+      "reddit.com",
+      "velog.io"
+     ]
+    },
+    {
+     "model_id": "openai/gpt-6-luna",
+     "entities": [
+      {
+       "name": "퀸",
+       "rank": 1
+      },
+      {
+       "name": "The Beatles",
+       "rank": 2
+      },
+      {
+       "name": "Green Day",
+       "rank": 3
+      },
+      {
+       "name": "Nirvana",
+       "rank": 4
+      },
+      {
+       "name": "Foo Fighters",
+       "rank": 5
+      },
+      {
+       "name": "YB",
+       "rank": 6
+      },
+      {
+       "name": "자우림",
+       "rank": 7
+      },
+      {
+       "name": "데이식스",
+       "rank": 8
+      },
+      {
+       "name": "크라잉넛",
+       "rank": 9
+      },
+      {
+       "name": "Deli Spice",
+       "rank": 10
+      },
+      {
+       "name": "Silica Gel",
+       "rank": 11
+      }
+     ],
+     "domains": [
+      "youtube.com"
+     ]
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "entities": [
+      {
+       "name": "퀸",
+       "rank": 1
+      },
+      {
+       "name": "오아시스 (밴드)",
+       "rank": 2
+      },
+      {
+       "name": "The Beatles",
+       "rank": 3
+      },
+      {
+       "name": "Coldplay",
+       "rank": 4
+      },
+      {
+       "name": "Arctic Monkeys",
+       "rank": 5
+      },
+      {
+       "name": "Nirvana",
+       "rank": 6
+      },
+      {
+       "name": "Red Hot Chili Peppers",
+       "rank": 7
+      },
+      {
+       "name": "Green Day",
+       "rank": 8
+      }
+     ],
+     "domains": [
+      "namu.wiki",
+      "reddit.com",
+      "temple-resistance.tistory.com"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "entities": [
+      {
+       "name": "자우림",
+       "rank": 1
+      },
+      {
+       "name": "Jannabi",
+       "rank": 2
+      },
+      {
+       "name": "스피츠",
+       "rank": 3
+      },
+      {
+       "name": "Nirvana",
+       "rank": 4
+      },
+      {
+       "name": "퀸",
+       "rank": 5
+      },
+      {
+       "name": "Green Day",
+       "rank": 6
+      },
+      {
+       "name": "YB",
+       "rank": 7
+      }
+     ],
+     "domains": [
+      "a-ha.io",
+      "blog.naver.com",
+      "genrank.com",
+      "musichanip.com"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "entities": [
+      {
+       "name": "AC/DC",
+       "rank": 1
+      },
+      {
+       "name": "Coldplay",
+       "rank": 2
+      },
+      {
+       "name": "Nirvana",
+       "rank": 3
+      },
+      {
+       "name": "Green Day",
+       "rank": 4
+      },
+      {
+       "name": "스핏츠",
+       "rank": 5
+      },
+      {
+       "name": "Silica Gel",
+       "rank": 6
+      },
+      {
+       "name": "데이식스",
+       "rank": 7
+      },
+      {
+       "name": "wave to earth",
+       "rank": 8
+      }
+     ],
+     "domains": [
+      "genrank.com",
+      "knpp.co.kr",
+      "musichanip.com",
+      "police112.co.kr"
+     ]
+    }
+   ]
+  },
+  "trot-audition-show-singers": {
+   "text": "트로트 오디션 프로그램 출신 중에 제일 잘된 가수 누구야?",
+   "responses": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "entities": [
+      {
+       "name": "임영웅",
+       "rank": 1
+      },
+      {
+       "name": "영탁",
+       "rank": 2
+      },
+      {
+       "name": "이찬원",
+       "rank": 3
+      },
+      {
+       "name": "송가인",
+       "rank": 4
+      }
+     ],
+     "domains": [
+      "asiaartistawards.com",
+      "news.nate.com",
+      "newsclaim.co.kr",
+      "v.daum.net",
+      "wikitree.co.kr",
+      "yeongnam.com"
+     ]
+    },
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "entities": [
+      {
+       "name": "임영웅",
+       "rank": 1
+      },
+      {
+       "name": "송가인",
+       "rank": 2
+      },
+      {
+       "name": "영탁",
+       "rank": 3
+      },
+      {
+       "name": "이찬원",
+       "rank": 4
+      },
+      {
+       "name": "박서진",
+       "rank": 5
+      }
+     ],
+     "domains": [
+      "namu.wiki",
+      "youtube.com"
+     ]
+    },
+    {
+     "model_id": "openai/gpt-6-luna",
+     "entities": [
+      {
+       "name": "임영웅",
+       "rank": 1
+      },
+      {
+       "name": "송가인",
+       "rank": 2
+      },
+      {
+       "name": "이찬원",
+       "rank": 3
+      },
+      {
+       "name": "영탁",
+       "rank": 4
+      }
+     ],
+     "domains": [
+      "yna.co.kr"
+     ]
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "entities": [
+      {
+       "name": "임영웅",
+       "rank": 1
+      },
+      {
+       "name": "송가인",
+       "rank": 2
+      },
+      {
+       "name": "이찬원",
+       "rank": 3
+      },
+      {
+       "name": "영탁",
+       "rank": 4
+      },
+      {
+       "name": "장민호",
+       "rank": 5
+      }
+     ],
+     "domains": []
+    },
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "entities": [
+      {
+       "name": "임영웅",
+       "rank": 1
+      },
+      {
+       "name": "송가인",
+       "rank": 2
+      },
+      {
+       "name": "장한별",
+       "rank": 3
+      },
+      {
+       "name": "박지현",
+       "rank": 4
+      },
+      {
+       "name": "김용빈 (트로트 가수)",
+       "rank": 5
+      }
+     ],
+     "domains": [
+      "blog.naver.com",
+      "hankyung.com",
+      "m.newspic.kr",
+      "newsen.com",
+      "yehavha.com"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "entities": [
+      {
+       "name": "임영웅",
+       "rank": 1
+      },
+      {
+       "name": "송가인",
+       "rank": 2
+      },
+      {
+       "name": "양지은",
+       "rank": 3
+      },
+      {
+       "name": "정서주",
+       "rank": 4
+      }
+     ],
+     "domains": [
+      "blog.naver.com",
+      "dailian.co.kr"
+     ]
+    }
+   ]
+  },
+  "trot-singers-festivals-events": {
+   "text": "지역 축제나 행사에 섭외하기 좋은 트로트 가수 추천해 줘",
+   "responses": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "entities": [
+      {
+       "name": "영탁",
+       "rank": 1
+      },
+      {
+       "name": "설운도",
+       "rank": 2
+      },
+      {
+       "name": "박서진",
+       "rank": 3
+      },
+      {
+       "name": "은가은",
+       "rank": 4
+      },
+      {
+       "name": "박군",
+       "rank": 5
+      },
+      {
+       "name": "오유진",
+       "rank": 6
+      },
+      {
+       "name": "박구윤",
+       "rank": 7
+      },
+      {
+       "name": "이찬원",
+       "rank": 8
+      },
+      {
+       "name": "장민호",
+       "rank": 9
+      },
+      {
+       "name": "송가인",
+       "rank": 10
+      },
+      {
+       "name": "김연자",
+       "rank": 11
+      },
+      {
+       "name": "홍진영",
+       "rank": 12
+      },
+      {
+       "name": "정서주",
+       "rank": 13
+      },
+      {
+       "name": "손태진",
+       "rank": 14
+      },
+      {
+       "name": "안성훈",
+       "rank": 15
+      }
+     ],
+     "domains": [
+      "callmystar.com",
+      "imaeil.com",
+      "sisamagazine.co.kr",
+      "staragency.co.kr",
+      "timespread.co.kr"
+     ]
+    },
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "entities": [
+      {
+       "name": "장윤정",
+       "rank": 1
+      },
+      {
+       "name": "영탁",
+       "rank": 2
+      },
+      {
+       "name": "이찬원",
+       "rank": 3
+      },
+      {
+       "name": "박서진",
+       "rank": 4
+      },
+      {
+       "name": "김연자",
+       "rank": 5
+      },
+      {
+       "name": "홍진영",
+       "rank": 6
+      },
+      {
+       "name": "진성",
+       "rank": 7
+      },
+      {
+       "name": "송가인",
+       "rank": 8
+      },
+      {
+       "name": "김용임",
+       "rank": 9
+      },
+      {
+       "name": "진해성",
+       "rank": 10
+      },
+      {
+       "name": "박지현",
+       "rank": 11
+      },
+      {
+       "name": "손태진",
+       "rank": 12
+      },
+      {
+       "name": "전유진",
+       "rank": 13
+      },
+      {
+       "name": "홍지윤",
+       "rank": 14
+      }
+     ],
+     "domains": [
+      "callmystar.com",
+      "madeinheavenagency.co.kr",
+      "youtube.com"
+     ]
+    },
+    {
+     "model_id": "openai/gpt-6-luna",
+     "entities": [
+      {
+       "name": "이찬원",
+       "rank": 1
+      },
+      {
+       "name": "장민호",
+       "rank": 2
+      },
+      {
+       "name": "송가인",
+       "rank": 3
+      },
+      {
+       "name": "박서진",
+       "rank": 4
+      },
+      {
+       "name": "박지현",
+       "rank": 5
+      },
+      {
+       "name": "김희재",
+       "rank": 6
+      },
+      {
+       "name": "손태진",
+       "rank": 7
+      }
+     ],
+     "domains": [
+      "english.visitkorea.or.kr",
+      "jindo.go.kr",
+      "trotnews.co.kr"
+     ]
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "entities": [
+      {
+       "name": "박서진",
+       "rank": 1
+      },
+      {
+       "name": "이찬원",
+       "rank": 2
+      },
+      {
+       "name": "영탁",
+       "rank": 3
+      },
+      {
+       "name": "송가인",
+       "rank": 4
+      },
+      {
+       "name": "장민호",
+       "rank": 5
+      },
+      {
+       "name": "장윤정",
+       "rank": 6
+      },
+      {
+       "name": "홍진영",
+       "rank": 7
+      },
+      {
+       "name": "나태주 (가수)",
+       "rank": 8
+      },
+      {
+       "name": "김연자",
+       "rank": 9
+      },
+      {
+       "name": "박지현",
+       "rank": 10
+      },
+      {
+       "name": "김용빈 (트로트 가수)",
+       "rank": 11
+      },
+      {
+       "name": "김희재",
+       "rank": 12
+      },
+      {
+       "name": "전유진",
+       "rank": 13
+      },
+      {
+       "name": "콜마이스타",
+       "rank": 14
+      },
+      {
+       "name": "메이드인헤븐에이전시",
+       "rank": 15
+      }
+     ],
+     "domains": [
+      "blog.naver.com",
+      "callmystar.com",
+      "instagram.com",
+      "koreamedia.net",
+      "madeinheavenagency.co.kr",
+      "maiisa.tistory.com",
+      "youtube.com"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "entities": [
+      {
+       "name": "길려원",
+       "rank": 1
+      },
+      {
+       "name": "장윤정",
+       "rank": 2
+      },
+      {
+       "name": "주현미",
+       "rank": 3
+      },
+      {
+       "name": "황민호",
+       "rank": 4
+      },
+      {
+       "name": "박지현",
+       "rank": 5
+      },
+      {
+       "name": "김용빈 (트로트 가수)",
+       "rank": 6
+      },
+      {
+       "name": "마리아 (가수)",
+       "rank": 7
+      },
+      {
+       "name": "신승태",
+       "rank": 8
+      },
+      {
+       "name": "김용필",
+       "rank": 9
+      },
+      {
+       "name": "홍진영",
+       "rank": 10
+      }
+     ],
+     "domains": [
+      "blog.naver.com"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "entities": [
+      {
+       "name": "송가인",
+       "rank": 1
+      },
+      {
+       "name": "김다현",
+       "rank": 2
+      },
+      {
+       "name": "홍지윤",
+       "rank": 3
+      },
+      {
+       "name": "장윤정",
+       "rank": 4
+      },
+      {
+       "name": "진성",
+       "rank": 5
+      },
+      {
+       "name": "김태연",
+       "rank": 6
+      }
+     ],
+     "domains": [
+      "blog.naver.com"
+     ]
+    }
+   ]
+  },
+  "tv-variety-best-general-3": {
+   "text": "멤버들 케미 좋은 버라이어티 예능 추천해 줘",
+   "responses": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "entities": [
+      {
+       "name": "무한도전",
+       "rank": 1
+      },
+      {
+       "name": "아는 형님",
+       "rank": 2
+      },
+      {
+       "name": "최우수산",
+       "rank": 3
+      },
+      {
+       "name": "더 존: 버텨야 산다",
+       "rank": 4
+      },
+      {
+       "name": "디즈니+",
+       "rank": 5
+      },
+      {
+       "name": "끼리끼리 (예능)",
+       "rank": 6
+      },
+      {
+       "name": "놀면 뭐하니",
+       "rank": 7
+      }
+     ],
+     "domains": [
+      "a-ha.io",
+      "playvod.imbc.com",
+      "pmirnc.com",
+      "releasingmetoday.com",
+      "spotvnews.co.kr"
+     ]
+    },
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "entities": [
+      {
+       "name": "출장 소통의 신",
+       "rank": 1
+      },
+      {
+       "name": "출장 십오야",
+       "rank": 2
+      },
+      {
+       "name": "세븐틴",
+       "rank": 3
+      },
+      {
+       "name": "아이브",
+       "rank": 4
+      },
+      {
+       "name": "뿅뿅 지구오락실",
+       "rank": 5
+      },
+      {
+       "name": "신서유기",
+       "rank": 6
+      },
+      {
+       "name": "지구마불 세계여행",
+       "rank": 7
+      },
+      {
+       "name": "GOING SEVENTEEN",
+       "rank": 8
+      },
+      {
+       "name": "Run BTS!",
+       "rank": 9
+      },
+      {
+       "name": "방탄소년단",
+       "rank": 10
+      }
+     ],
+     "domains": []
+    },
+    {
+     "model_id": "openai/gpt-6-luna",
+     "entities": [
+      {
+       "name": "뿅뿅 지구오락실",
+       "rank": 1
+      },
+      {
+       "name": "신서유기",
+       "rank": 2
+      },
+      {
+       "name": "런닝맨",
+       "rank": 3
+      },
+      {
+       "name": "무한도전",
+       "rank": 4
+      }
+     ],
+     "domains": [
+      "cjenm.com",
+      "program.imbc.com",
+      "program.sbs.co.kr"
+     ]
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "entities": [
+      {
+       "name": "유재석 캠프",
+       "rank": 1
+      },
+      {
+       "name": "런닝맨",
+       "rank": 2
+      },
+      {
+       "name": "뿅뿅 지구오락실",
+       "rank": 3
+      },
+      {
+       "name": "신서유기",
+       "rank": 4
+      },
+      {
+       "name": "넷플릭스",
+       "rank": 5
+      }
+     ],
+     "domains": [
+      "blog.naver.com",
+      "instagram.com",
+      "m.blog.naver.com",
+      "namu.wiki",
+      "youtube.com"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "entities": [
+      {
+       "name": "신서유기",
+       "rank": 1
+      },
+      {
+       "name": "대탈출: 도시괴담",
+       "rank": 3
+      },
+      {
+       "name": "혜미리예채파",
+       "rank": 4
+      },
+      {
+       "name": "틈만나면",
+       "rank": 5
+      },
+      {
+       "name": "삼시세끼",
+       "rank": 6
+      },
+      {
+       "name": "뿅뿅 지구오락실",
+       "rank": 7
+      }
+     ],
+     "domains": [
+      "blog.naver.com",
+      "search.naver.com"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "entities": [
+      {
+       "name": "런닝맨",
+       "rank": 1
+      },
+      {
+       "name": "혜미리예채파",
+       "rank": 2
+      },
+      {
+       "name": "뿅뿅 지구오락실",
+       "rank": 3
+      },
+      {
+       "name": "무한도전",
+       "rank": 5
+      },
+      {
+       "name": "아는 형님",
+       "rank": 6
+      }
+     ],
+     "domains": [
+      "blog.naver.com",
+      "genrank.com",
+      "lightxtremevpn.com"
      ]
     }
    ]
