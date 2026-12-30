@@ -3,6 +3,9 @@
 AI 추천에는 잘 안 나오는데 공연 표는 몇 배에 불리는 가수를 찾아 주는 사이트입니다.
 표가 뜨거웠던 가수를 GenRank.com 지수(AI 6곳의 추천)와 맞대어, AI가 아직 모르는 인기를 순위로 보여 줍니다.
 
+- 사이트: https://namkg-blip.github.io/ai-missed/
+- 시연 영상(2분 23초): https://youtu.be/etlbFLFddIE
+
 출처: GenRank.com
 
 ## 누가 언제 쓰나
