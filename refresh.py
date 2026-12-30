@@ -2,7 +2,7 @@
 """한 주 분량의 GenRank 값을 받아 data/ 에 정리한다. 주 1회 실행.
 이미 받은 응답은 cache/<주>/ 에서 읽으므로 다시 부르지 않는다. 한도(429)나 인증 오류가 나면 gr.py 가 멈춘다.
 사용: GR_WEEK=2027w01 python -X utf8 refresh.py   (GR_WEEK 를 안 주면 2026w52)
-호출 수: 순위 17 + 가수 개요 약 45 + 질문 결과 약 42 = 약 104건. 기본 한도(하루 100건)면 GR_BUDGET 으로 이틀에 나눠 받는다
+호출 수: 순위 17 + 가수 개요 약 45 + 질문 결과 약 42 = 약 104건. 기본 한도(하루 100건)면 GR_BUDGET 으로 여러 날에 나눠 받는다
 """
 import json
 import os
@@ -18,6 +18,19 @@ DATA.mkdir(exist_ok=True)
 
 def norm(s):
     return re.sub(r"[^0-9a-z가-힣]", "", re.sub(r"\(.*?\)", "", s).lower())
+
+
+def model_sums(o):
+    """가수 한 명의 질문들을 AI별로 더한 값: {model_id: [이름이 나온 수, 물은 수]}"""
+    out = {}
+    for x in o["questions"]:
+        if x.get("status") != "active":
+            continue
+        for m in x.get("models") or []:
+            a = out.setdefault(m["model_id"], [0, 0])
+            a[0] += m.get("mentions") or 0
+            a[1] += m.get("trials") or 0
+    return out
 
 
 def all_rankings(key):
@@ -76,8 +89,14 @@ def main():
                           for r in d["responses"]],
         }
     missing = sorted(slugs - set(questions))
+    # 지난주 값: 주가 바뀔 때 앞 주의 가수별 값만 줄여서 남긴다(전주 대비 변동을 적기 위해). 같은 주 안에서는 그대로 둔다
+    prev = old.get("prev")
+    if old.get("week") and week and old["week"] < week and old.get("overviews"):  # 더 이른 주의 값이 실제로 있을 때만 바꾼다
+        prev = {"week": old["week"], "music_total": old.get("music_total"),
+                "overviews": {a: {"rank": o["rank"], "categories": [c for c in o["categories"] if c["level"] == 3], "models": model_sums(o)}
+                              for a, o in (old.get("overviews") or {}).items()}}
     out = {"week": week, "music_total": len(music), "questions_total": len(slugs), "questions_missing": missing, "genre_questions": {c["key"]: c["questions"] for c in cats if c["key"].startswith("content-music")},
-           "overviews": overviews, "questions": questions}
+           "overviews": overviews, "questions": questions, "prev": prev}
     (DATA / "genrank.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print("week", week, "| 가수", len(overviews), "| 질문", len(questions), "/", len(slugs))
 

@@ -52,6 +52,41 @@ def q(s):
     return urllib.parse.quote(s)
 
 
+def josa(word, pair):
+    """받침에 맞는 조사. pair 는 '은는', '이가', '을를' 처럼 받침 있을 때 것을 먼저 적는다."""
+    w = re.sub(r"[^0-9A-Za-z가-힣]", "", word) or word  # 괄호 안 이름까지 읽은 끝소리로 고른다
+    ch = w[-1]
+    if "가" <= ch <= "힣":
+        final = (ord(ch) - 0xAC00) % 28 != 0
+    else:
+        final = ch in "013678" or ch.lower() in "lmn" or w.lower().endswith("ng")
+    return word + (pair[0] if final else pair[1])
+
+
+def stats(o):
+    """GenRank 가수 개요 한 건에서 화면에 쓰는 값만 뽑는다. 이번 주와 지난주에 같은 셈법을 쓴다."""
+    out = dict(ai_rank=o.get("rank"), genre=None, genre_key=None, genre_rank=None, genre_total=None, genres=[], models={}, mentions=0, trials=0)
+    l3 = [c for c in o.get("categories") or [] if c["level"] == 3]
+    out["genres"] = sorted([(c["name_ko"], c["rank"], c["total"]) for c in l3], key=lambda x: x[1] / x[2])
+    if l3:
+        c = max(l3, key=lambda c: c.get("mentions_4w") or 0)
+        out["genre"], out["genre_key"], out["genre_rank"], out["genre_total"] = c["name_ko"], c["key"], c["rank"], c["total"]
+    if "models" in o:  # 지난주 값은 AI별로 이미 더해 둔 꼴
+        out["models"] = {k: list(v) for k, v in o["models"].items() if k in MODEL_NAME}
+    for x in ([] if "models" in o else o.get("questions") or []):
+        if x.get("status") != "active":
+            continue
+        for m in x.get("models") or []:
+            if m["model_id"] not in MODEL_NAME:
+                continue
+            a = out["models"].setdefault(m["model_id"], [0, 0])
+            a[0] += m.get("mentions") or 0
+            a[1] += m.get("trials") or 0
+    out["mentions"] = sum(v[0] for v in out["models"].values())
+    out["trials"] = sum(v[1] for v in out["models"].values())
+    return out
+
+
 def build_rows():
     tickets, gen = load("tickets.json"), load("genrank.json")
     rows = tickets["rows"]
@@ -63,31 +98,25 @@ def build_rows():
         r["heat_label"] = "매우 뜨거움" if r["heat"] >= 80 else "뜨거움" if r["heat"] >= 60 else "보통" if r["heat"] >= 40 else "잔잔함"
         o = gen["overviews"].get(r["artist"])
         r.update(genre=None, genre_key=None, genre_rank=None, genre_total=None, ai_rank=None, ai_slug=None, ai_name=None, desc="",
-                 mentions=0, trials=0, models={}, questions=[], genres=[])
+                 mentions=0, trials=0, models={}, questions=[], genres=[], prev=None, step=None)
         if o:
-            r["ai_rank"], r["ai_slug"], r["ai_name"] = o["rank"], o["entity"]["slug"], o["entity"]["name"]
+            r["ai_slug"], r["ai_name"] = o["entity"]["slug"], o["entity"]["name"]
             r["desc"] = o["entity"].get("description") or ""
-            l3 = [c for c in o["categories"] if c["level"] == 3]
-            r["genres"] = sorted([(c["name_ko"], c["rank"], c["total"]) for c in l3], key=lambda x: x[1] / x[2])
-            if l3:
-                c = max(l3, key=lambda c: c.get("mentions_4w") or 0)
-                r["genre"], r["genre_key"], r["genre_rank"], r["genre_total"] = c["name_ko"], c["key"], c["rank"], c["total"]
+            # GenRank 가수 쪽의 "언급한 답변" 과 같은 셈법: 이 가수가 오른 질문들의 답변 수와 그중 이름이 나온 수(지금 재는 6곳만)
+            r.update(stats(o))
             for x in o["questions"]:
                 if x.get("status") != "active":
                     continue
-                qm = qt = 0
-                for m in x.get("models") or []:
-                    if m["model_id"] not in MODEL_NAME:
-                        continue  # 지금 재는 6곳만(GenRank 가수 쪽의 답변 수와 같게)
-                    a = r["models"].setdefault(m["model_id"], [0, 0])
-                    a[0] += m.get("mentions") or 0
-                    a[1] += m.get("trials") or 0
-                    qm += m.get("mentions") or 0
-                    qt += m.get("trials") or 0
+                ms6 = [m for m in x.get("models") or [] if m["model_id"] in MODEL_NAME]
+                qm, qt = sum(m.get("mentions") or 0 for m in ms6), sum(m.get("trials") or 0 for m in ms6)
                 r["questions"].append({"text": x["text"], "slug": x["slug"], "m": qm, "t": qt, "rate": qm / qt if qt else 0, "mean_rank": x.get("mean_rank")})
-            # GenRank 가수 쪽의 "언급한 답변" 과 같은 셈법: 이 가수가 오른 질문들의 답변 수와 그중 이름이 나온 수
-            r["mentions"] = sum(v[0] for v in r["models"].values())
-            r["trials"] = sum(v[1] for v in r["models"].values())
+        # 지난주 값(있을 때만). 같은 장르 안에서만 계단 수를 센다
+        po = ((gen.get("prev") or {}).get("overviews") or {}).get(r["artist"])
+        if po:
+            r["prev"] = stats(po)
+            if r["genre_rank"] and r["prev"]["genre_key"] == r["genre_key"] and r["prev"]["genre_rank"]:
+                # 장르에 든 팀 수가 주마다 달라, 계단 수가 아니라 장르 안 위치(앞에서 몇 %)가 얼마나 움직였는지로 본다. 양수면 앞으로 감
+                r["step"] = round(100 * (r["prev"]["genre_rank"] / r["prev"]["genre_total"] - r["genre_rank"] / r["genre_total"]))
         # AI 점수: 장르 안 순위를 100점으로 바꾼 값(1위 100). 순위에 없으면 0
         r["ai_pct"] = round(100 * (1 - (r["genre_rank"] - 1) / r["genre_total"])) if r["genre_rank"] else 0
         r["gap"] = r["heat"] - r["ai_pct"]
@@ -97,6 +126,51 @@ def build_rows():
 
 def ai_text(r):
     return f'{r["trials"]}번 중 {r["mentions"]}번' if r["trials"] else "순위에 없음"
+
+
+def step_text(r):
+    """지난주의 장르 순위. 지난주 값이 없거나 장르가 바뀌었으면 빈 글. 팀 수가 주마다 달라 팀 수도 함께 적는다."""
+    if r["step"] is None:
+        return ""
+    return f'지난주 {r["prev"]["genre_total"]}팀 중 {r["prev"]["genre_rank"]}위'
+
+
+def scatter(rows, marks, hot):
+    """표 열기(세로)와 AI 추천(가로)을 한 그림에. 왼쪽 위가 표는 뜨거운데 AI는 덜 말하는 자리."""
+    W, H, L, T, R, B = 720, 440, 56, 34, 20, 52
+    X = lambda v: L + (W - L - R) * v / 100
+    Y = lambda v: T + (H - T - B) * (1 - v / 100)
+    out = [f'<svg viewBox="0 0 {W} {H}" role="group" aria-label="가수 {len(rows)}명의 표 열기와 AI 추천을 한 그림에 놓았습니다. 왼쪽 위에 있을수록 표는 뜨거운데 AI는 덜 말합니다." style="display:block;width:100%;min-width:560px;height:auto">',
+           f'<rect x="{X(0):.0f}" y="{Y(100):.0f}" width="{X(50) - X(0):.0f}" height="{Y(50) - Y(100):.0f}" fill="#fbe9ec"/>',
+           f'<rect x="{X(0):.0f}" y="{Y(100):.0f}" width="{X(100) - X(0):.0f}" height="{Y(0) - Y(100):.0f}" fill="none" stroke="#ded6c6"/>',
+           f'<line x1="{X(50):.0f}" y1="{Y(100):.0f}" x2="{X(50):.0f}" y2="{Y(0):.0f}" stroke="#ded6c6"/><line x1="{X(0):.0f}" y1="{Y(50):.0f}" x2="{X(100):.0f}" y2="{Y(50):.0f}" stroke="#ded6c6"/>',
+           f'<text x="{X(0):.0f}" y="{T - 12}" font-size="13" font-weight="700" fill="#e4002b">표는 뜨거운데 AI는 덜 말함</text>',
+           f'<text x="{X(100):.0f}" y="{T - 12}" font-size="13" fill="#6b645a" text-anchor="end">표도 뜨겁고 AI도 말함</text>',
+           f'<text x="{X(50):.0f}" y="{H - 14}" font-size="13" fill="#6b645a" text-anchor="middle">AI 추천 점수 (오른쪽일수록 AI가 앞에서 말함)</text>',
+           f'<text x="16" y="{Y(50):.0f}" font-size="13" fill="#6b645a" text-anchor="middle" transform="rotate(-90 16 {Y(50):.0f})">표 열기 점수</text>']
+    for v in (0, 50, 100):
+        out.append(f'<text x="{X(v):.0f}" y="{Y(0) + 16:.0f}" font-size="12" fill="#6b645a" text-anchor="middle">{v}</text><text x="{L - 8}" y="{Y(v) + 4:.0f}" font-size="12" fill="#6b645a" text-anchor="end">{v}</text>')
+    shown, kept = [], []  # 이름표가 겹치면 뒤의 것은 적지 않는다
+    for r in marks:
+        x, y = X(r["ai_pct"]), Y(r["heat"])
+        if all(abs(y - b) >= 20 or abs(x - a) >= 130 for a, b in shown):
+            shown.append((x, y))
+            kept.append(r)
+    marks, seen = kept, collections.Counter()
+    for r in sorted(rows, key=lambda r: r in marks):
+        x, y, on = X(r["ai_pct"]), Y(r["heat"]), r in marks
+        seen[(r["ai_pct"], r["heat"])] += 1
+        x -= 9 * (seen[(r["ai_pct"], r["heat"])] - 1) * (1 if r["ai_pct"] >= 50 else -1)  # 같은 자리에 겹친 점은 옆으로 비켜 그린다
+        dot = (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{7 if on else 5}" fill="{"#e4002b" if r in hot else "#2447d8"}" fill-opacity="{1 if on else .45}" stroke="#16130f" stroke-width="{1.5 if on else 0}"/>'
+               if r["genre_rank"] else f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="none" stroke="#6b645a" stroke-width="1.5"/>')
+        label = ""
+        if on:
+            right = r["ai_pct"] < 70
+            label = f'<text x="{x + (11 if right else -11):.1f}" y="{y + 5:.1f}" font-size="14" font-weight="700" fill="#16130f" text-anchor="{"start" if right else "end"}" paint-order="stroke" stroke="#fffdf8" stroke-width="4">{esc(r["artist"])}</text>'
+        tip = f'{r["artist"]}: 표 열기 {r["heat"]}점, AI 추천 {r["ai_pct"]}점'
+        out.append(f'<a href="a/{q(r["slug"])}.html" aria-label="{esc(tip)}"><title>{esc(tip)}</title>{dot}{label}</a>')
+    out.append("</svg>")
+    return '<div class="tw" style="padding:14px 10px 6px">' + "".join(out) + "</div>"
 
 
 CSS = """
@@ -126,7 +200,7 @@ td.name small,td small{display:block;color:var(--mute);font-size:12px;font-weigh
 td.c{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}td.c.hit{color:var(--ai);font-weight:800}td.c.zero{color:#b3aa9a}
 .bar{height:10px;border-radius:5px;background:#ece5d6;position:relative;min-width:110px}
 .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}.bar.hot i{background:var(--hot)}.bar.ai i{background:var(--ai)}
-.cap{font-size:12px;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}
+.cap{font-size:12px;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}.names .up{color:var(--ai)}.names .dn{color:var(--hot)}
 .gap{font-weight:900;font-variant-numeric:tabular-nums;font-size:17px}.gap.pos{color:var(--hot)}
 .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .chip{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
@@ -178,6 +252,8 @@ def rank_rows(rs):
     out = []
     for i, r in enumerate(rs, 1):
         cap = f'{esc(r["genre"])} {r["genre_total"]}팀 중 {r["genre_rank"]}위, {esc(ai_text(r))}' if r["genre_rank"] else "AI 추천 순위에 없음"
+        if step_text(r):
+            cap += f'<br>{step_text(r)}'
         gap_cell = f'<span class="gap {"pos" if r["gap"] > 0 else ""}">{r["gap"]:+d}</span>' if r["genre_rank"] else '<span class="cap">순위 밖</span>'
         out.append(f"""<tr class="row"><td class="no">{i}</td><td class="name"><a href="a/{q(r['slug'])}.html">{esc(r['artist'])}</a><small>{esc(r['genre'] or '음악')}{', ' + esc(r['note']) if r['note'] else ''}</small></td>
 <td><div class="bar hot"><i style="width:{r['heat']}%"></i></div><div class="cap">{esc(r['heat_label'])}, 재판매 글 {r['listings']:,}건, 최고 {up_int(r['max'])}배</div></td>
@@ -190,19 +266,20 @@ def case_block(r, gen, said, up=""):
     """한 가수의 근거 묶음: 질문, AI 6곳의 답에서 몇 번째였나, 같은 질문에 AI가 말한 이름."""
     x = next((x for x in sorted(r["questions"], key=lambda x: -x["rate"]) if x["slug"] in gen["questions"]), None)
     if not x:
-        return ""
+        return "", 0
     qd = gen["questions"][x["slug"]]
     by_model = {resp["model_id"]: {e["name"]: e["rank"] for e in resp["entities"]} for resp in qd["responses"]}
-    cells = ""
+    cells, hits = "", 0
     for mid, label in MODELS:
         rk = by_model.get(mid, {}).get(r["ai_name"])
+        hits += 1 if rk else 0
         cells += f'<div class="chip {"hit" if rk else "zero"}"><b>{esc(label)}</b><span>{str(rk) + "번째" if rk else "말 안 함"}</span></div>'
     top = [(n, c) for n, c in said[x["slug"]].most_common(8) if n != r["ai_name"]][:6]
     names = "".join(f"<span>{esc(n)}<b>{c}곳</b></span>" for n, c in top)
     return f"""<div class="case"><div class="kicker">{esc(WEEK)} 주, AI 6곳에 물었습니다</div>
 <h3>"{esc(x['text'])}"</h3><div class="chips">{cells}</div>
 <p class="sub" style="margin:14px 0 8px">AI가 대신 말한 이름</p><div class="names">{names}</div>
-<p class="sub" style="margin:16px 0 0">같은 가수의 공연 표에는 정가의 1.5배 이상을 부른 재판매 글이 <b>{r['listings']:,}건</b> 올라왔고, 가장 높게는 <b>{up_int(r['max'])}배</b>를 불렀습니다. <a href="{up}a/{q(r['slug'])}.html">{esc(r['artist'])} 자세히 보기</a> <a href="{GR}/q/{q(x['slug'])}">GenRank에서 이 질문 보기</a></p></div>"""
+<p class="sub" style="margin:16px 0 0">같은 가수의 공연 표에는 정가의 1.5배 이상을 부른 재판매 글이 <b>{r['listings']:,}건</b> 올라왔고, 가장 높게는 <b>{up_int(r['max'])}배</b>를 불렀습니다. <a href="{up}a/{q(r['slug'])}.html">{esc(r['artist'])} 자세히 보기</a> <a href="{GR}/q/{q(x['slug'])}">GenRank에서 이 질문 보기</a></p></div>""", hits
 
 
 def make_card(r, path):
@@ -265,21 +342,33 @@ def main():
     others = [r for r in ranked[1:] if r["gap"] >= 10][:5] + unranked[:1]
     mini = "".join(f'<a href="a/{q(r["slug"])}.html"><b>{esc(r["artist"])}</b><i class="hot">재판매 글 {r["listings"]:,}건, 최고 {up_int(r["max"])}배</i><i class="ai">AI {esc(ai_text(r))}{", " + esc(r["genre"]) + " " + str(r["genre_rank"]) + "위" if r["genre_rank"] else ""}</i></a>' for r in others)
     lq = [x for x in lead["questions"] if x["t"]]
-    hero_q = f'"{lq[0]["text"]}" 최근 4주 AI 6곳의 답' if len(lq) == 1 else f'{lead["artist"]}가 나오는 질문 {len(lq)}개, 최근 4주 AI 6곳의 답'
+    hero_q = f'"{lq[0]["text"]}" 최근 4주 AI 6곳의 답' if len(lq) == 1 else f'{josa(lead["artist"], "이가")} 나오는 질문 {len(lq)}개, 최근 4주 AI 6곳의 답'
+    case_html, hits = case_block(lead, gen, said)
+    case_sub = "이번 주 답은 다음 갱신 때 싣습니다." if not case_html else (f'이번 주에는 AI 6곳 가운데 {esc(josa(lead["artist"], "을를"))} 말한 곳이 한 곳도 없습니다.' if hits == 0
+                else f'이번 주에는 AI 6곳 가운데 {hits}곳이 {esc(josa(lead["artist"], "을를"))} 말했습니다.')
+    marks = [lead] + others[:4] + agree[:3]
+    moved = sorted([r for r in ranked if r["step"] and abs(r["step"]) >= 5 and abs(r["prev"]["genre_rank"] - r["genre_rank"]) >= 3], key=lambda r: -abs(r["step"]))[:6]
+    moved_html = "".join(f'<a href="a/{q(r["slug"])}.html">{esc(r["artist"])}<b class="{"up" if r["step"] > 0 else "dn"}">{esc(r["genre"])} {r["prev"]["genre_total"]}팀 중 {r["prev"]["genre_rank"]}위에서 {r["genre_total"]}팀 중 {r["genre_rank"]}위, {"앞으로" if r["step"] > 0 else "뒤로"}</b></a>' for r in moved)
+    prev_week = (gen.get("prev") or {}).get("week")
+    moved_sec = (f'<h2>지난주와 달라진 자리</h2><p class="sub">AI의 답은 매주 바뀝니다. {esc(prev_week)} 주와 견주어 장르 안 자리가 크게 움직인 가수입니다. 장르에 든 팀 수가 주마다 달라 팀 수를 함께 적었습니다. 파랑은 앞으로 간 가수, 빨강은 뒤로 간 가수입니다.</p><div class="names">{moved_html}</div>'
+                 if moved and prev_week else "")
     head = '<th></th><th>가수</th><th>표 열기</th><th>AI 추천</th><th class="h">틈</th>'
     agree_html = "".join(f'<a href="a/{q(r["slug"])}.html">{esc(r["artist"])}<b>{esc(r["genre"])} {r["genre_rank"]}위</b></a>' for r in agree)
     body = f"""<section class="hero"><div class="kicker">{esc(hero_q)}</div>
-<h1>AI에게 <span class="ai">{lead['trials']}번</span> 물었습니다.<br>{esc(lead['artist'])}는 <span class="ai">{lead['mentions']}번</span> 나왔습니다.<br>같은 때 표는 최고 <span class="hot">{up_int(lead['max'])}배</span>에 불렸습니다.</h1>
+<h1>AI에게 <span class="ai">{lead['trials']}번</span> 물었습니다.<br>{esc(josa(lead['artist'], '은는'))} <span class="ai">{lead['mentions']}번</span> 나왔습니다.<br>같은 때 표는 최고 <span class="hot">{up_int(lead['max'])}배</span>에 불렸습니다.</h1>
 <p>AI가 말하지 않는 가수의 표에도 웃돈이 붙습니다. 재판매 글이 많이 올라온 가수 {len(rows)}명을 AI 6곳의 추천과 맞대어, AI가 아직 말하지 않는 인기를 찾아냅니다.</p>
 <div class="pair"><div class="big hot"><div class="n">{lead['listings']:,}건</div><div class="l">{esc(lead['artist'])} 공연 표에 정가의 1.5배 이상을 부른 재판매 글. 중앙값 {lead['median']}배</div></div>
 <div class="big ai"><div class="n">{lead['genre_rank']}위</div><div class="l">AI 추천 {esc(lead['genre'])} {lead['genre_total']}팀 중 {esc(lead['artist'])}의 자리</div></div></div>
 </section>
-<h2>AI는 이렇게 답했습니다</h2><p class="sub">순위표가 아니라 실제 답을 봅니다. 같은 질문을 받은 AI 6곳 가운데 {esc(lead['artist'])}를 말한 곳입니다.</p>
-{case_block(lead, gen, said)}
+<h2>AI는 이렇게 답했습니다</h2><p class="sub">순위표가 아니라 실제 답을 봅니다. {case_sub}</p>
+{case_html}
 <h2>같은 일이 벌어진 가수</h2><p class="sub">재판매 글은 많은데 AI의 답에는 드물게 나옵니다.</p><div class="mini">{mini}</div>
+<h2>한 그림으로 보면</h2><p class="sub">점 하나가 가수 한 명입니다. 왼쪽 위에 있을수록 표는 뜨거운데 AI는 덜 말합니다. 빨강은 표 열기 점수가 AI 추천 점수보다 10점 넘게 높은 가수, 파랑은 그 밖의 가수, 빈 동그라미는 AI 추천 순위에 아직 없는 가수입니다. 점을 누르면 그 가수 쪽으로 갑니다.</p>
+{scatter(rows, marks, [r for r in ranked if r["gap"] >= 10])}
+{moved_sec}
 <h2 id="rank">가수 {len(rows)}명 전체</h2><p class="sub">재판매 글은 많은데 AI는 덜 말하는 순서입니다. 이름을 누르면 AI 6곳이 각각 어떻게 답했는지 볼 수 있습니다.</p>
 {table(head, rank_rows(ranked), "rank")}
-<h2>AI 추천에 아직 이름이 없는 가수</h2><p class="sub">표는 팔리는데 GenRank 음악 아티스트 {gen['music_total']:,}명 안에 없습니다. 일본 가수는 GenRank가 J팝 질문을 아직 재지 않아 여기에 있습니다.</p>
+<h2>AI 추천에 아직 이름이 없는 가수</h2><p class="sub">표는 팔리는데 GenRank 음악 아티스트 {gen['music_total']:,}명 안에 없습니다.</p>
 {table(head, rank_rows(unranked), "rank")}
 <h2>AI도 아는 인기</h2><p class="sub">재판매 글도 많고 AI도 앞에서 말하는 가수입니다.</p><div class="names">{agree_html}</div>
 <div class="cols" style="margin-top:52px"><div class="box"><h3>팬이라면</h3><p>내 가수가 AI에게 얼마나 불리는지 확인하고, 가수별 공유 카드를 퍼뜨릴 수 있습니다.</p></div>
@@ -316,10 +405,10 @@ def main():
                 instead = (f'<h2>같은 질문에 AI가 말한 이름</h2><p class="sub">"{esc(x["text"])}"에 AI 6곳 가운데 몇 곳이 말했는지입니다.</p><div class="names">'
                            + "".join(f"<span>{esc(n)}<b>{c}곳</b></span>" for n, c in top) + "</div>")
         qhead = "<th>질문</th>" + "".join(f"<th>{esc(l)}</th>" for _, l in MODELS)
-        qhtml = f'<h2>질문마다 AI 6곳의 이번 주 답</h2><p class="sub">답에서 {esc(r["artist"])}가 몇 번째로 나왔는지입니다.</p>{table(qhead, "".join(qrows))}' if qrows else ""
+        qhtml = f'<h2>질문마다 AI 6곳의 이번 주 답</h2><p class="sub">답에서 {esc(josa(r["artist"], "이가"))} 몇 번째로 나왔는지입니다.</p>{table(qhead, "".join(qrows))}' if qrows else ""
         if r["genre_rank"]:
             kicker = ", ".join(f"{esc(g)} {t}팀 중 {k}위" for g, k, t in r["genres"]) + f', 음악 아티스트 {gen["music_total"]:,}명 중 {r["ai_rank"]:,}위'
-            ai_big, ai_l = f'{r["mentions"]}번', f'{esc(r["artist"])}가 오른 질문을 AI 6곳에 4주간 물은 답 {r["trials"]}번 가운데 이름이 나온 횟수'
+            ai_big, ai_l = f'{r["mentions"]}번', f'{esc(josa(r["artist"], "이가"))} 오른 질문을 AI 6곳에 4주간 물은 답 {r["trials"]}번 가운데 이름이 나온 횟수'
             gr_url = f'{GR}/e/{q(r["ai_slug"])}'
         else:
             kicker = f'GenRank 음악 아티스트 {gen["music_total"]:,}명 순위에 없음'
@@ -327,12 +416,22 @@ def main():
             gr_url = f"{GR}/c/content-music"
         card = f'<h2>공유 카드</h2><img class="share" src="../card/{q(r["slug"])}.png" width="1200" height="630" alt="{esc(r["artist"])}: AI는 {esc(ai_text(r))}, 표는 최고 {up_int(r["max"])}배"><div class="cta"><a class="btn" href="../card/{q(r["slug"])}.png" download>그림 저장</a><button class="btn" onclick="navigator.clipboard.writeText(location.href).then(()=>this.textContent=\'주소 복사됨\')">주소 복사</button></div>' if has_card else ""
         note = f" {esc(r['note'])}." if r["note"] else ""
+        pv, wk = r["prev"], ""
+        if pv and (pv["genre_rank"] or pv["trials"]):
+            fmt_g = lambda d: f'{esc(d["genre"])} {d["genre_total"]}팀 중 {d["genre_rank"]}위' if d["genre_rank"] else "순위에 없음"
+            fmt_a = lambda d: f'{d["trials"]}번 중 {d["mentions"]}번' if d["trials"] else "없음"
+            fmt_m = lambda d, tot: f'{tot:,}명 중 {d["ai_rank"]:,}위' if d["ai_rank"] else "순위에 없음"
+            wrows = (f'<tr><td>장르 안 순위</td><td class="c">{fmt_g(pv)}</td><td class="c">{fmt_g(r)}</td></tr>'
+                     f'<tr><td>AI의 답에 나온 횟수(최근 4주)</td><td class="c">{fmt_a(pv)}</td><td class="c">{fmt_a(r)}</td></tr>'
+                     f'<tr><td>음악 아티스트 전체 순위</td><td class="c">{fmt_m(pv, gen["prev"]["music_total"])}</td><td class="c">{fmt_m(r, gen["music_total"])}</td></tr>')
+            wk = (f'<h2>지난주와 견주면</h2><p class="sub">GenRank가 재는 가수와 질문은 매주 늘거나 줄어, 전체 수도 함께 적습니다.</p>'
+                  + table(f'<th></th><th>{esc(gen["prev"]["week"])} 주</th><th>{esc(WEEK)} 주</th>', wrows))
         body = f"""<section class="hero"><div class="kicker">{kicker}</div>
 <h1>{esc(r['artist'])}</h1><p>{esc(r['desc'])} 표 열기 <b>{esc(r['heat_label'])}</b>, AI 추천 <b>{esc(ai_text(r))}</b>.{note}</p>
 <div class="pair"><div class="big hot"><div class="n">{r['listings']:,}건</div><div class="l">정가의 1.5배 이상을 부른 재판매 글. 중앙값 {r['median']}배, 열에 아홉은 {r['p90']}배 이하, 최고 {r['max']}배. 공연 {r['shows']}개, 글을 본 날짜 {r['first']}부터 {r['last']}까지</div></div>
 <div class="big ai"><div class="n">{ai_big}</div><div class="l">{ai_l}</div></div></div></section>
 <h2>AI 6곳은 각각 몇 번 말했나</h2><p class="sub">최근 4주 동안 이름을 말한 횟수와 물은 횟수입니다.</p><div class="chips">{''.join(chips)}</div>
-{qhtml}{instead}{card}
+{wk}{qhtml}{instead}{card}
 <h2>지금 할 수 있는 일</h2><div class="next">
 <a href="{GR}/proposals"><b>GenRank에 질문 제안하기</b><span>이 가수가 나올 만한 질문이 지수에 없다면 제안할 수 있습니다.</span></a>
 <a href="{gr_url}"><b>GenRank에서 매주 확인하기</b><span>AI의 답은 매주 바뀝니다. 다음 주 자리를 확인하세요.</span></a>
@@ -373,7 +472,7 @@ def main():
 <div class="box"><h3>표 열기</h3><p>{period} 올라온 공연 표 재판매 글 가운데, 정가의 1.5배 이상을 부른 글 {sum(r['listings'] for r in rows):,}건을 가수별로 묶었습니다. 글 수와 웃돈 중앙값을 가수 {len(rows)}명 사이에서 견주어 0에서 100 사이 점수로 만들고 네 등급으로 나눴습니다. 값은 글에 적힌 부른 값입니다.</p></div></div>
 <h2>틈</h2><p class="sub">표 열기 점수에서 AI 추천 점수를 뺀 값입니다. AI 추천 점수는 장르 안 순위를 100점으로 바꾼 값(1위가 100점)입니다. 틈이 클수록 표는 뜨거운데 AI는 덜 말합니다.</p>
 <p class="sub">같은 기간에 본 글은 모두 {tickets["total"]:,}건입니다. 그중 뮤지컬 {tickets["musical"]:,}건과 가수를 정할 수 없는 글(축제, 여러 가수가 함께 서는 공연 등) {tickets["unmatched"]:,}건은 뺐습니다. 가수별 값은 가운데 값(중앙값), 열에 아홉이 그 아래인 값, 가장 높은 값 세 가지로 적습니다.</p>
-<h2>갱신</h2><p class="sub">GenRank 지수가 바뀌는 주마다 다시 만듭니다. 가수 묶음은 공연 이름으로 나누며, 유닛 공연은 그룹 순위와 맞댔습니다.</p>
+<h2>갱신</h2><p class="sub">GenRank 지수가 바뀌는 주마다 다시 만듭니다. 지난주 값을 함께 남겨 두고 이번 주 값 옆에 적습니다. 장르에 든 팀 수가 주마다 달라, 자리가 움직였는지는 장르 안에서 앞에서 몇 퍼센트 자리인지로 견줍니다. 가수 묶음은 공연 이름으로 나누며, 유닛 공연은 그룹 순위와 맞댔습니다.</p>
 <div class="cta"><a class="btn fill" href="{GR}">GenRank.com</a><a class="btn" href="index.html">첫 화면</a></div>"""
     (SITE / "method.html").write_text(page(f"어떻게 쟀나 | {NAME}", "AI 추천과 표 열기를 어떻게 쟀고 틈을 어떻게 계산했는지 적었습니다.", body, "method.html"), encoding="utf-8")
     pages.append("method.html")
