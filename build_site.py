@@ -67,7 +67,7 @@ def stats(o):
     """GenRank 가수 개요 한 건에서 화면에 쓰는 값만 뽑는다. 이번 주와 지난주에 같은 셈법을 쓴다."""
     out = dict(ai_rank=o.get("rank"), genre=None, genre_key=None, genre_rank=None, genre_total=None, genres=[], models={}, mentions=0, trials=0)
     l3 = [c for c in o.get("categories") or [] if c["level"] == 3]
-    out["genres"] = sorted([(c["name_ko"], c["rank"], c["total"]) for c in l3], key=lambda x: x[1] / x[2])
+    out["genres"] = sorted([(c["name_ko"], c["rank"], c["total"], c["key"]) for c in l3], key=lambda x: x[1] / x[2])
     if l3:
         c = max(l3, key=lambda c: c.get("mentions_4w") or 0)
         out["genre"], out["genre_key"], out["genre_rank"], out["genre_total"] = c["name_ko"], c["key"], c["rank"], c["total"]
@@ -136,24 +136,30 @@ def step_text(r):
 
 
 def scatter(rows, marks, hot):
+    """넓은 화면용과 휴대폰용 두 그림을 함께 싣고 화면 너비에 따라 하나만 보인다."""
+    return ('<div class="tw sc-w" style="padding:14px 10px 6px">' + scatter_svg(rows, marks, hot) + "</div>"
+            + '<div class="tw sc-n" style="padding:10px 4px 4px">' + scatter_svg(rows, marks[:5], hot, narrow=True) + "</div>")
+
+
+def scatter_svg(rows, marks, hot, narrow=False):
     """표 열기(세로)와 AI 추천(가로)을 한 그림에. 왼쪽 위가 표는 뜨거운데 AI는 덜 말하는 자리."""
-    W, H, L, T, R, B = 720, 440, 56, 34, 20, 52
+    W, H, L, T, R, B = (360, 430, 40, 30, 12, 46) if narrow else (720, 440, 56, 34, 20, 52)
     X = lambda v: L + (W - L - R) * v / 100
     Y = lambda v: T + (H - T - B) * (1 - v / 100)
-    out = [f'<svg viewBox="0 0 {W} {H}" role="group" aria-label="가수 {len(rows)}명의 표 열기와 AI 추천을 한 그림에 놓았습니다. 왼쪽 위에 있을수록 표는 뜨거운데 AI는 덜 말합니다." style="display:block;width:100%;min-width:560px;height:auto">',
+    out = [f'<svg viewBox="0 0 {W} {H}" role="group" aria-label="가수 {len(rows)}명의 표 열기와 AI 추천을 한 그림에 놓았습니다. 왼쪽 위에 있을수록 표는 뜨거운데 AI는 덜 말합니다." style="display:block;width:100%;height:auto">',
            f'<rect x="{X(0):.0f}" y="{Y(100):.0f}" width="{X(50) - X(0):.0f}" height="{Y(50) - Y(100):.0f}" fill="#fbe9ec"/>',
            f'<rect x="{X(0):.0f}" y="{Y(100):.0f}" width="{X(100) - X(0):.0f}" height="{Y(0) - Y(100):.0f}" fill="none" stroke="#ded6c6"/>',
            f'<line x1="{X(50):.0f}" y1="{Y(100):.0f}" x2="{X(50):.0f}" y2="{Y(0):.0f}" stroke="#ded6c6"/><line x1="{X(0):.0f}" y1="{Y(50):.0f}" x2="{X(100):.0f}" y2="{Y(50):.0f}" stroke="#ded6c6"/>',
-           f'<text x="{X(0):.0f}" y="{T - 12}" font-size="13" font-weight="700" fill="#e4002b">표는 뜨거운데 AI는 덜 말함</text>',
-           f'<text x="{X(100):.0f}" y="{T - 12}" font-size="13" fill="#6b645a" text-anchor="end">표도 뜨겁고 AI도 말함</text>',
-           f'<text x="{X(50):.0f}" y="{H - 14}" font-size="13" fill="#6b645a" text-anchor="middle">AI 추천 점수 (오른쪽일수록 AI가 앞에서 말함)</text>',
-           f'<text x="16" y="{Y(50):.0f}" font-size="13" fill="#6b645a" text-anchor="middle" transform="rotate(-90 16 {Y(50):.0f})">표 열기 점수</text>']
+           f'<text x="{X(0):.0f}" y="{T - 12}" font-size="13" font-weight="700" fill="#e4002b">{"표는 뜨겁고 AI는 덜 말함" if narrow else "표는 뜨거운데 AI는 덜 말함"}</text>',
+           f'<text x="{X(100):.0f}" y="{T - 12}" font-size="13" fill="#6b645a" text-anchor="end">{"AI도 말함" if narrow else "표도 뜨겁고 AI도 말함"}</text>',
+           f'<text x="{X(50):.0f}" y="{H - 12}" font-size="13" fill="#6b645a" text-anchor="middle">{"AI 추천 점수 (오른쪽일수록 앞)" if narrow else "AI 추천 점수 (오른쪽일수록 AI가 앞에서 말함)"}</text>',
+           f'<text x="{11 if narrow else 16}" y="{Y(50):.0f}" font-size="13" fill="#6b645a" text-anchor="middle" transform="rotate(-90 {11 if narrow else 16} {Y(50):.0f})">표 열기 점수</text>']
     for v in (0, 50, 100):
         out.append(f'<text x="{X(v):.0f}" y="{Y(0) + 16:.0f}" font-size="12" fill="#6b645a" text-anchor="middle">{v}</text><text x="{L - 8}" y="{Y(v) + 4:.0f}" font-size="12" fill="#6b645a" text-anchor="end">{v}</text>')
     shown, kept = [], []  # 이름표가 겹치면 뒤의 것은 적지 않는다
     for r in marks:
         x, y = X(r["ai_pct"]), Y(r["heat"])
-        if all(abs(y - b) >= 20 or abs(x - a) >= 130 for a, b in shown):
+        if all(abs(y - b) >= 20 or abs(x - a) >= (150 if narrow else 130) for a, b in shown):
             shown.append((x, y))
             kept.append(r)
     marks, seen = kept, collections.Counter()
@@ -165,12 +171,12 @@ def scatter(rows, marks, hot):
                if r["genre_rank"] else f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="none" stroke="#6b645a" stroke-width="1.5"/>')
         label = ""
         if on:
-            right = r["ai_pct"] < 70
+            right = r["ai_pct"] < (66 if narrow else 70)
             label = f'<text x="{x + (11 if right else -11):.1f}" y="{y + 5:.1f}" font-size="14" font-weight="700" fill="#16130f" text-anchor="{"start" if right else "end"}" paint-order="stroke" stroke="#fffdf8" stroke-width="4">{esc(r["artist"])}</text>'
         tip = f'{r["artist"]}: 표 열기 {r["heat"]}점, AI 추천 {r["ai_pct"]}점'
         out.append(f'<a href="a/{q(r["slug"])}.html" aria-label="{esc(tip)}"><title>{esc(tip)}</title>{dot}{label}</a>')
     out.append("</svg>")
-    return '<div class="tw" style="padding:14px 10px 6px">' + "".join(out) + "</div>"
+    return "".join(out)
 
 
 CSS = """
@@ -182,7 +188,7 @@ header.top{display:flex;justify-content:space-between;align-items:center;padding
 .logo{font-weight:900;font-size:20px;letter-spacing:-.02em;text-decoration:none}.logo b{color:var(--hot)}
 nav a{margin-left:18px;font-size:14px;text-decoration:none;color:var(--mute)}nav a:first-child{margin-left:0}nav a:hover{color:var(--ink)}
 .hero{padding:56px 0 36px}.kicker{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--mute)}
-.hero h1{font-size:clamp(32px,6.2vw,68px);line-height:1.14;letter-spacing:-.035em;margin:14px 0 18px;font-weight:900}
+.hero h1{font-size:clamp(30px,5.2vw,56px);line-height:1.14;letter-spacing:-.035em;margin:14px 0 18px;font-weight:900}
 .hero h1 .ai{color:var(--ai)}.hero h1 .hot{color:var(--hot)}
 .hero p{font-size:18px;max-width:700px;color:#3a352e;margin:0}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:32px 0 8px}
@@ -197,7 +203,7 @@ td{padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:middle;f
 tr:last-child td{border-bottom:0}tr.row:hover{background:#fbf6ea}
 td.no{width:38px;color:var(--mute);font-variant-numeric:tabular-nums}td.name a{font-weight:800;text-decoration:none;font-size:17px}
 td.name small,td small{display:block;color:var(--mute);font-size:12px;font-weight:400}
-td.c{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}td.c.hit{color:var(--ai);font-weight:800}td.c.zero{color:#b3aa9a}
+td.c{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}td.c.hit{color:var(--ai);font-weight:800}td.c.zero{color:#7a7266}
 .bar{height:10px;border-radius:5px;background:#ece5d6;position:relative;min-width:110px}
 .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}.bar.hot i{background:var(--hot)}.bar.ai i{background:var(--ai)}
 .cap{font-size:12px;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}.names .up{color:var(--ai)}.names .dn{color:var(--hot)}
@@ -205,7 +211,7 @@ td.c{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}td.c
 .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .chip{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
 .chip b{display:block;font-size:14px}.chip span{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
-.chip.zero span{color:#b3aa9a}.chip.hit span{color:var(--ai)}
+.chip.zero span{color:#7a7266}.chip.hit span{color:var(--ai)}
 .names{display:flex;flex-wrap:wrap;gap:8px}.names a,.names span{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:14px;text-decoration:none}
 .names b{color:var(--ai);margin-left:6px;font-variant-numeric:tabular-nums}
 .share{display:block;max-width:560px;width:100%;height:auto;border-radius:16px;border:1px solid var(--line)}
@@ -217,8 +223,99 @@ td.c{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}td.c
 .next{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.next a{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}.next a:hover{border-color:var(--ink)}.next b{display:block;font-size:16px;margin-bottom:4px}.next span{font-size:14px;color:var(--mute)}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
 .box h3{margin:0 0 6px;font-size:18px}.box p{margin:0;color:#3a352e;font-size:15px}
+.find{margin:22px 0 8px;background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:18px}
+.find label{display:block;font-weight:800;font-size:18px;margin-bottom:10px}
+.find .in{display:flex;gap:8px}.find input{flex:1;min-width:0;font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid var(--ink);border-radius:10px;background:#fff;color:inherit}
+.find input:focus-visible,.pick button:focus-visible{outline:3px solid var(--ai);outline-offset:2px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pick button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:8px 13px;cursor:pointer;color:inherit}.pick button:hover{border-color:var(--ink)}
+.hint,.hero p.hint{font-size:13px;color:var(--mute);margin:10px 0 0;max-width:none}.hero p.state{font-size:15px;max-width:none}.hero .res p.say{font-size:17px}
+.state{margin:14px 0 0;padding:12px 14px;border-radius:10px;background:#fbe9ec;font-size:15px}.state .btn{margin-left:8px;padding:6px 12px}
+.res{margin-top:14px;border-width:1.5px}.res h3{margin:6px 0 8px}.res .say{font-size:17px;margin:0 0 12px}.res .duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 14px}.res .verdict{font-weight:800;margin:12px 0 0}
+.mine{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}.mine div{background:var(--card);border:1.5px solid var(--ink);border-radius:14px;padding:14px 16px}.mine b{display:block;font-size:18px}.mine span{display:block;font-size:14px}.mine small{display:block;font-size:13px;color:var(--mute);margin-top:4px}.mine a{font-size:13px;color:var(--ai)}
+.minehead{font-size:14px;font-weight:800;margin:22px 0 0}
+.notice{background:#fff3c9;border:1px solid #e2c766;border-radius:10px;padding:10px 14px;margin-top:14px;font-size:14px}
+.gl{font-size:12px;color:var(--ai);white-space:nowrap}
+.kicker a{text-decoration-color:var(--line)}
+.ask{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}.ask b{display:block;font-size:16px}.ask q{display:block;font-size:19px;font-weight:800;margin:8px 0 2px;quotes:none}.ask span{font-size:14px;color:var(--mute)}.ask .cta{margin-top:12px}
+.sc-n{display:none}.mine .rm{font:inherit;font-size:13px;border:0;background:none;color:var(--mute);text-decoration:underline;cursor:pointer;padding:4px 6px}.find .in .btn{white-space:nowrap;flex-shrink:0}.pick button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}tr[hidden]{display:none!important}.gapm{display:none}
 footer{margin:64px 0 40px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
-@media(max-width:720px){.mini,.next{grid-template-columns:1fr}table.rank thead{display:none}table.rank tr{display:grid;grid-template-columns:30px 1fr;padding:10px 4px;border-bottom:1px solid var(--line)}table.rank td{border:0;padding:3px 8px}table.rank td.no{grid-row:1/4}table.rank td:nth-child(n+3){grid-column:2}table.rank td.h{display:none}.pair,.cols{grid-template-columns:1fr}.chips{grid-template-columns:repeat(2,1fr)}.h{display:none}.hero{padding:34px 0 18px}td,th{padding:11px 10px}h2{margin-top:40px}}
+@media(max-width:720px){.mini,.next{grid-template-columns:1fr}table.rank thead{display:none}table.rank tr{display:grid;grid-template-columns:30px 1fr;padding:10px 4px;border-bottom:1px solid var(--line)}table.rank td{border:0;padding:3px 8px}table.rank td.no{grid-row:1/4}table.rank td:nth-child(n+3){grid-column:2}table.rank td.h{display:block;grid-column:2}table.rank td.h .gap::before{content:'틈 ';font-weight:400;font-size:12px;color:var(--mute)}.pair,.cols{grid-template-columns:1fr}.chips{grid-template-columns:repeat(2,1fr)}.h{display:none}.sc-w{display:none}.sc-n{display:block}.mine{grid-template-columns:1fr}.res .duo{grid-template-columns:1fr;gap:10px}nav a{padding:8px 0;display:inline-block}.names a,.names span{padding:9px 13px}.btn{padding:12px 16px}.wrap{padding:0 16px}.big{padding:18px}.case{padding:18px}.find{padding:14px}
+table.qt thead{display:none}table.qt tr{display:grid;grid-template-columns:repeat(3,1fr);padding:10px 6px;border-bottom:1px solid var(--line)}table.qt td{border:0;padding:4px 6px}table.qt td:first-child{grid-column:1/-1}table.qt td.c{text-align:left;font-size:14px}table.qt td.c::before{content:attr(data-l);display:block;font-size:11px;color:var(--mute);font-weight:400}table.qt td[colspan]{grid-column:1/-1}.hero{padding:34px 0 18px}td,th{padding:11px 10px}h2{margin-top:40px}}
+"""
+
+JS = r"""
+(function(){
+var K='aimissed.mine',GR='https://www.genrank.com/ko-kr',B=document.body,up=B.dataset.up||'',D=null,want=null;
+function $(s,e){return (e||document).querySelector(s)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function load(){try{var o=JSON.parse(localStorage.getItem(K));if(!o||typeof o!=='object'||Array.isArray(o))return {};Object.keys(o).forEach(function(k){if(!o[k]||typeof o[k]!=='object')delete o[k]});return o}catch(e){return {}}}
+function store(o){try{localStorage.setItem(K,JSON.stringify(o));return true}catch(e){return false}}
+function say(el,t){if(!el.dataset.t)el.dataset.t=el.textContent;el.textContent=t;setTimeout(function(){el.textContent=el.dataset.t;mark()},1800)}
+function copy(t,el,ok){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){say(el,ok||'복사했습니다')},function(){window.prompt('아래 글을 복사하세요',t)})}
+function mark(){var m=load();document.querySelectorAll('[data-save]').forEach(function(b){var on;try{on=!!m[JSON.parse(b.dataset.save).n]}catch(e){on=false}if(!b.classList.contains('rm'))b.textContent=on?'내 가수에서 빼기':'내 가수로 저장';b.setAttribute('aria-pressed',on?'true':'false')})}
+document.addEventListener('click',function(ev){
+  var el=ev.target.closest('[data-copy],[data-share],[data-save],[data-pick],#retry');if(!el)return;
+  if(el.id==='retry'){get();return}
+  if(el.dataset.pick!==undefined){pick(el.dataset.pick);return}
+  if(el.dataset.copy!==undefined){copy(el.dataset.copy||location.href,el);return}
+  if(el.dataset.share!==undefined){var t=el.dataset.share,u=el.dataset.url||location.href;
+    if(navigator.share){navigator.share({title:document.title,text:t,url:u}).catch(function(){})}else copy(t+' '+u,el,'공유 글을 복사했습니다');return}
+  var s,m=load();try{s=JSON.parse(el.dataset.save)}catch(e){return}if(!s||!s.n)return;if(m[s.n])delete m[s.n];else m[s.n]={cur:s};
+  if(!store(m)){say(el,'이 브라우저에서는 저장할 수 없습니다');return}
+  mark();mine();
+});
+(function(){var w=B.dataset.week,box=$('#notice');if(!w||!box)return;var d=(Date.now()-Date.parse(w))/864e5;
+  if(d>17){box.className='notice';box.setAttribute('role','status');box.textContent='갱신이 늦어지고 있습니다. 화면의 값은 '+w+' 주에 잰 값이고, 새 값이 들어오면 바뀝니다.'}})();
+var inp=$('#finder'),box=$('#found'),sug=$('#sug'),my=$('#mine');
+function norm(s){return String(s).toLowerCase().replace(/[\s()\[\]{}.,·&+_\-]+/g,'')}
+function state(t,retry){if(box)box.innerHTML='<p class="state" role="status">'+esc(t)+(retry?' <button class="btn" id="retry" type="button">다시 불러오기</button>':'')+'</p>'}
+function snap(a){return {n:a.n,week:D.week,g:a.g,gr:a.gr,gt:a.gt,m:a.m,t:a.t}}
+function place(o){return o.gr?o.g+' '+o.gt+'팀 중 '+o.gr+'위, AI '+o.t+'번 중 '+o.m+'번':'AI 추천 순위에 없음'}
+function bar(c,v){return '<div class="bar '+c+'"><i style="width:'+v+'%"></i></div>'}
+function card(a){
+  var ranked=!!a.gr,h='<div class="case res"><div class="kicker">'+esc(D.week)+' 주 측정, '+(ranked?'<a href="'+GR+'/c/'+encodeURIComponent(a.gk)+'">'+esc(a.g)+' '+a.gt+'팀</a> 중 '+a.gr+'위':'AI 추천 음악 순위에 없음')+'</div><h3>'+esc(a.n)+'</h3>';
+  h+='<p class="say">'+(ranked?'AI 6곳에 '+a.t+'번 물어 <b>'+a.m+'번</b> 나왔습니다. ':'AI 추천 음악 순위에 아직 이름이 없습니다. ')+'표는 최고 <b>'+a.max+'배</b>에 불렸고 재판매 글은 '+a.l.toLocaleString()+'건입니다.</p>';
+  h+='<div class="duo"><div>'+bar('hot',a.heat)+'<div class="cap">표 열기 '+a.heat+'점, '+esc(a.hl)+'</div></div><div>'+bar('ai',a.ai)+'<div class="cap">AI 추천 '+a.ai+'점</div></div></div>';
+  if(ranked){h+='<div class="chips">';a.md.forEach(function(x){h+='<div class="chip '+(x[1]?'hit':'zero')+'"><b>'+esc(x[0])+'</b><span>'+x[1]+'</span> / '+x[2]+'번</div>'});h+='</div>'}
+  h+='<p class="verdict">'+(!ranked?'표는 팔리는데 AI는 아직 모릅니다.':a.gap>=10?'표는 뜨거운데 AI는 덜 말합니다. 틈 +'+a.gap+'점.':a.gap<=-10?'AI가 표 열기보다 앞에서 말합니다. 틈 '+a.gap+'점.':'표 열기와 AI 추천이 비슷합니다. 틈 '+(a.gap>0?'+':'')+a.gap+'점.')+'</p>';
+  if(a.p)h+='<p class="hint">지난주('+esc(D.prev)+' 주): '+esc(place(a.p))+'</p>';
+  h+='<div class="cta"><button class="btn fill" type="button" data-save="'+esc(JSON.stringify(snap(a)))+'">내 가수로 저장</button><button class="btn" type="button" data-share="'+esc(a.n+': AI는 '+(ranked?a.t+'번 중 '+a.m+'번':'아직 모름')+', 표는 최고 '+a.max+'배. 출처: GenRank.com')+'" data-url="'+esc(new URL(up+'a/'+encodeURIComponent(a.s)+'.html',location.href).href)+'">결과 공유</button>';
+  if(a.q)h+='<button class="btn" type="button" data-copy="'+esc(a.q)+'">AI에게 물을 질문 복사</button><a class="btn" rel="noopener" href="https://search.naver.com/search.naver?query='+encodeURIComponent(a.q)+'">네이버에 묻기</a>';
+  h+='<a class="btn" href="'+up+'a/'+encodeURIComponent(a.s)+'.html">AI 6곳의 답 자세히</a>'+(a.e?'<a class="btn" href="'+GR+'/e/'+encodeURIComponent(a.e)+'">GenRank에서 보기</a>':'<a class="btn" href="'+GR+'/proposals">GenRank에 질문 제안</a>')+'</div></div>';
+  return h}
+function show(a,keep){box.innerHTML=card(a);mark();if(keep)return;try{var u='?a='+encodeURIComponent(a.n);if(location.search!==u)history.pushState(null,'',u)}catch(e){}}
+function fromUrl(){var a=new URLSearchParams(location.search).get('a');if(!a){box.innerHTML='';inp.value='';return}var x=D.artists.filter(function(x){return x.n===a||x.s===a})[0];if(x){inp.value=x.n;sug.innerHTML='';show(x,true)}else{inp.value=a;find(true)}}
+window.addEventListener('popstate',function(){if(D&&inp)fromUrl()});
+function pick(n){if(!D){want=n;return}var a=D.artists.filter(function(x){return x.n===n})[0];if(a){if(inp)inp.value=a.n;if(sug)sug.innerHTML='';show(a);box.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+function find(go){
+  if(!D)return;var v=norm(inp.value);if(!v){sug.innerHTML='';box.innerHTML=go?'<p class="state" role="status">가수 이름을 넣어 주세요. 아래 단추에서 골라도 됩니다.</p>':'';return}
+  var hit=D.artists.filter(function(x){return norm(x.n).indexOf(v)>=0});
+  if(!hit.length){sug.innerHTML='';box.innerHTML='<p class="state" role="status">"'+esc(inp.value.trim())+'" 이름은 재판매 글을 본 가수 '+D.artists.length+'명 안에 없습니다. 이름을 줄여 다시 찾거나 <a href="#rank">전체 표</a>에서 골라 보세요. AI 추천만 보려면 <a href="'+GR+'/c/content-music">GenRank 음악 아티스트 순위</a>에서 찾을 수 있습니다.</p>';return}
+  if(hit.length===1||go){sug.innerHTML='';show(hit[0]);return}
+  sug.innerHTML=hit.slice(0,8).map(function(x){return '<button type="button" data-pick="'+esc(x.n)+'">'+esc(x.n)+'</button>'}).join('')}
+function mine(){
+  if(!my||!D)return;var m=load(),h='',ch=false;
+  Object.keys(m).forEach(function(n){var a=D.artists.filter(function(x){return x.n===n})[0];if(!a)return;var e=m[n],now=snap(a);
+    if(e.cur&&e.cur.week!==D.week){e.old=e.cur;ch=true}e.cur=now;
+    var o=e.old&&e.old.week!==D.week?e.old:null;
+    h+='<div><b>'+esc(n)+'</b><span>'+esc(place(now))+'</span><small>'+(o?'저장해 둔 '+esc(o.week)+' 주에는 '+esc(place(o)):a.p?'지난주 '+esc(place(a.p)):'지난주 값 없음')+'</small><a href="'+up+'a/'+encodeURIComponent(a.s)+'.html">자세히 보기</a> <button type="button" class="rm" data-save="'+esc(JSON.stringify(now))+'">빼기</button></div>'});
+  if(ch)store(m);
+  my.innerHTML=h?'<p class="minehead">내 가수, '+esc(D.week)+' 주 자리</p><div class="mine">'+h+'</div>':''}
+function ready(){mine();if(want){pick(want);want=null}else if(new URLSearchParams(location.search).get('a'))fromUrl();else if(inp.value)find()}
+function get(){
+  state('가수 값을 불러오는 중입니다.');var done=false,ctl=window.AbortController?new AbortController():null;
+  var slow=setTimeout(function(){if(!done)state('응답이 늦어지고 있습니다. 조금만 기다려 주세요.')},2500),kill=setTimeout(function(){if(ctl)ctl.abort()},9000);
+  fetch(up+'data.json',ctl?{signal:ctl.signal}:{}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
+    if(!d||!d.artists||!d.artists.length)throw new Error('empty');done=true;clearTimeout(slow);clearTimeout(kill);D=d;box.innerHTML='';ready()
+  }).catch(function(){done=true;clearTimeout(slow);clearTimeout(kill);state('가수 값을 불러오지 못했습니다. 연결을 확인한 뒤 다시 불러오거나 아래 전체 표에서 골라 보세요.',true)})}
+var fl=$('#filter');
+if(fl)fl.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var g=b.dataset.g,n=0;
+  fl.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+  fl.nextElementSibling.querySelectorAll('tr.row').forEach(function(r){var on=!g||r.dataset.g===g;r.hidden=!on;if(on)n++});
+  $('#fcount').textContent=(g||'전체')+' '+n+'명'});
+mark();
+if(inp){inp.addEventListener('input',function(){find(false)});inp.form.addEventListener('submit',function(ev){ev.preventDefault();find(true)});get()}
+})();
 """
 
 FAVICON = "data:image/svg+xml," + q('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#16130f"/><rect x="7" y="9" width="18" height="5" rx="2.5" fill="#e4002b"/><rect x="7" y="18" width="7" height="5" rx="2.5" fill="#6f8bff"/></svg>')
@@ -233,10 +330,12 @@ def page(title, desc, body, path, depth=0, image=None, up=None):
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title><meta name="description" content="{esc(desc)}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="{NAME}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">{og_img}{canon}
-<link rel="icon" href="{FAVICON}"><link rel="stylesheet" href="{up}style.css"></head>
-<body><div class="wrap">
+<link rel="alternate" type="application/atom+xml" title="{NAME} 주간 갱신" href="{up}feed.xml">
+<link rel="icon" href="{FAVICON}"><link rel="stylesheet" href="{up}style.css"><script src="{up}app.js" defer></script></head>
+<body data-up="{up}" data-week="{esc(WEEK)}"><div class="wrap">
 <header class="top"><a class="logo" href="{up}index.html">AI가 <b>놓친 인기</b></a><nav><a href="{up}index.html">첫 화면</a><a href="{up}sources.html">AI가 읽는 출처</a><a href="{up}method.html">어떻게 쟀나</a></nav></header>
 <main>
+<div id="notice"></div>
 {body}
 </main>
 <footer>출처: <a href="{GR}">GenRank.com</a> 지수, {esc(WEEK)} 주 측정(최근 4주 답변). 표 값은 재판매 글에 적힌 부른 값입니다. 표는 공식 예매처에서 사세요.</footer>
@@ -251,11 +350,14 @@ def table(head, rows_html, cls=""):
 def rank_rows(rs):
     out = []
     for i, r in enumerate(rs, 1):
-        cap = f'{esc(r["genre"])} {r["genre_total"]}팀 중 {r["genre_rank"]}위, {esc(ai_text(r))}' if r["genre_rank"] else "AI 추천 순위에 없음"
+        cap = (f'<a href="{GR}/c/{q(r["genre_key"])}">{esc(r["genre"])} {r["genre_total"]}팀</a> 중 {r["genre_rank"]}위, {esc(ai_text(r))}' if r["genre_rank"]
+               else f'<a href="{GR}/c/content-music">AI 추천 음악 순위</a>에 없음')
         if step_text(r):
             cap += f'<br>{step_text(r)}'
+        if r["ai_slug"]:
+            cap += f' <a class="gl" href="{GR}/e/{q(r["ai_slug"])}">GenRank에서 {esc(r["artist"])} 보기</a>'
         gap_cell = f'<span class="gap {"pos" if r["gap"] > 0 else ""}">{r["gap"]:+d}</span>' if r["genre_rank"] else '<span class="cap">순위 밖</span>'
-        out.append(f"""<tr class="row"><td class="no">{i}</td><td class="name"><a href="a/{q(r['slug'])}.html">{esc(r['artist'])}</a><small>{esc(r['genre'] or '음악')}{', ' + esc(r['note']) if r['note'] else ''}</small></td>
+        out.append(f"""<tr class="row" data-g="{esc(r['genre'] or '')}"><td class="no">{i}</td><td class="name"><a href="a/{q(r['slug'])}.html">{esc(r['artist'])}</a><small>{esc(r['genre'] or '음악')}{', ' + esc(r['note']) if r['note'] else ''}</small></td>
 <td><div class="bar hot"><i style="width:{r['heat']}%"></i></div><div class="cap">{esc(r['heat_label'])}, 재판매 글 {r['listings']:,}건, 최고 {up_int(r['max'])}배</div></td>
 <td><div class="bar ai"><i style="width:{r['ai_pct']}%"></i></div><div class="cap">{cap}</div></td>
 <td class="h">{gap_cell}</td></tr>""")
@@ -350,29 +452,47 @@ def main():
     moved = sorted([r for r in ranked if r["step"] and abs(r["step"]) >= 5 and abs(r["prev"]["genre_rank"] - r["genre_rank"]) >= 3], key=lambda r: -abs(r["step"]))[:6]
     moved_html = "".join(f'<a href="a/{q(r["slug"])}.html">{esc(r["artist"])}<b class="{"up" if r["step"] > 0 else "dn"}">{esc(r["genre"])} {r["prev"]["genre_total"]}팀 중 {r["prev"]["genre_rank"]}위에서 {r["genre_total"]}팀 중 {r["genre_rank"]}위, {"앞으로" if r["step"] > 0 else "뒤로"}</b></a>' for r in moved)
     prev_week = (gen.get("prev") or {}).get("week")
-    moved_sec = (f'<h2>지난주와 달라진 자리</h2><p class="sub">AI의 답은 매주 바뀝니다. {esc(prev_week)} 주와 견주어 장르 안 자리가 크게 움직인 가수입니다. 장르에 든 팀 수가 주마다 달라 팀 수를 함께 적었습니다. 파랑은 앞으로 간 가수, 빨강은 뒤로 간 가수입니다.</p><div class="names">{moved_html}</div>'
+    moved_sec = (f'<h2 id="moved">지난주와 달라진 자리</h2><p class="sub">AI의 답은 매주 바뀝니다. {esc(prev_week)} 주와 견주어 장르 안 자리가 크게 움직인 가수입니다. 장르에 든 팀 수가 주마다 달라 팀 수를 함께 적었습니다. 파랑은 앞으로 간 가수, 빨강은 뒤로 간 가수입니다.</p><div class="names">{moved_html}</div>'
                  if moved and prev_week else "")
     head = '<th></th><th>가수</th><th>표 열기</th><th>AI 추천</th><th class="h">틈</th>'
+    gcount = collections.Counter(r["genre"] for r in ranked)
+    filt = ('<div class="pick" id="filter" role="group" aria-label="장르로 거르기" style="margin:0 0 12px"><button type="button" data-g="" aria-pressed="true">전체</button>'
+            + "".join(f'<button type="button" data-g="{esc(g)}" aria-pressed="false">{esc(g)} {c}</button>' for g, c in gcount.most_common())
+            + f'<span class="cap" id="fcount" aria-live="polite" style="align-self:center">전체 {len(ranked)}명</span></div>')
     agree_html = "".join(f'<a href="a/{q(r["slug"])}.html">{esc(r["artist"])}<b>{esc(r["genre"])} {r["genre_rank"]}위</b></a>' for r in agree)
-    body = f"""<section class="hero"><div class="kicker">{esc(hero_q)}</div>
+    quick = "".join(f'<button type="button" data-pick="{esc(r["artist"])}">{esc(r["artist"])}</button>' for r in sorted(rows, key=lambda r: -r["listings"])[:8])
+    finder = f"""<form class="find" role="search" autocomplete="off"><label for="finder">내 가수는 AI가 알까요? 이름을 넣어 보세요</label>
+<div class="in"><input id="finder" type="search" inputmode="search" placeholder="예: {esc(lead['artist'])}" aria-controls="found"><button class="btn fill" type="submit">찾기</button></div>
+<div class="pick" id="sug" aria-live="polite"></div><div class="pick">{quick}</div>
+<div id="found" aria-live="polite"></div>
+<noscript><p class="state">이름 찾기는 스크립트가 켜져 있어야 움직입니다. 아래 <a href="#rank">전체 표</a>에서 가수를 골라 보세요.</p></noscript>
+<p class="hint">찾은 가수를 저장해 두면, 다음에 열 때 이 화면 맨 위에 그 주의 자리와 지난번과 달라진 점이 먼저 보입니다. 값은 매주 월요일에서 수요일 사이에 바뀝니다.</p></form>"""
+    when = f"""<div class="cols" style="margin-top:14px"><div class="box"><h3>예매에 실패한 날의 팬</h3><p>표는 못 구했는데 AI에게 물으면 내 가수 이름이 나오지 않을 때 엽니다. 이름을 찾아 AI 6곳의 답을 확인하고, 공유 카드를 팬 모임에 올립니다.</p></div>
+<div class="box"><h3>컴백 주 월요일의 기획사와 마케터</h3><p>주간 보고 전에 어느 AI가 우리 가수를 빼먹는지, 지난주보다 자리가 움직였는지 봅니다. AI가 읽는 글은 <a href="sources.html">AI가 읽는 출처</a>에 있습니다.</p></div></div>"""
+    alarm = f"""<h2 id="again">매주 달라진 값 받아 보기</h2><p class="sub">AI의 답은 매주 바뀝니다. 새 값이 올라오면 받아 볼 수 있습니다.</p><div class="next">
+<a href="feed.xml"><b>피드로 받기</b><span>피드 읽는 앱에 이 주소를 넣으면 주마다 달라진 자리를 받습니다.</span></a>
+<a href="weekly.ics" download><b>달력에 넣기</b><span>매주 수요일 아침에 확인하도록 달력 일정을 넣습니다.</span></a>
+<a href="#finder"><b>내 가수 저장하기</b><span>저장한 가수는 다음에 열 때 맨 위에 먼저 보입니다.</span></a></div>"""
+    body = f"""<div id="mine"></div><section class="hero"><div class="kicker">{esc(hero_q)}</div>
 <h1>AI에게 <span class="ai">{lead['trials']}번</span> 물었습니다.<br>{esc(josa(lead['artist'], '은는'))} <span class="ai">{lead['mentions']}번</span> 나왔습니다.<br>같은 때 표는 최고 <span class="hot">{up_int(lead['max'])}배</span>에 불렸습니다.</h1>
-<p>AI가 말하지 않는 가수의 표에도 웃돈이 붙습니다. 재판매 글이 많이 올라온 가수 {len(rows)}명을 AI 6곳의 추천과 맞대어, AI가 아직 말하지 않는 인기를 찾아냅니다.</p>
+{finder}
+<p style="margin-top:22px">AI가 말하지 않는 가수의 표에도 웃돈이 붙습니다. 재판매 글이 많이 올라온 가수 {len(rows)}명을 AI 6곳의 추천과 맞대어, AI가 아직 말하지 않는 인기를 찾아냅니다.</p>
 <div class="pair"><div class="big hot"><div class="n">{lead['listings']:,}건</div><div class="l">{esc(lead['artist'])} 공연 표에 정가의 1.5배 이상을 부른 재판매 글. 중앙값 {lead['median']}배</div></div>
-<div class="big ai"><div class="n">{lead['genre_rank']}위</div><div class="l">AI 추천 {esc(lead['genre'])} {lead['genre_total']}팀 중 {esc(lead['artist'])}의 자리</div></div></div>
+<div class="big ai"><div class="n">{lead['genre_rank']}위</div><div class="l">AI 추천 <a href="{GR}/c/{q(lead['genre_key'])}">{esc(lead['genre'])} {lead['genre_total']}팀</a> 중 <a href="{GR}/e/{q(lead['ai_slug'])}">{esc(lead['artist'])}</a>의 자리</div></div></div>
+{when}
 </section>
 <h2>AI는 이렇게 답했습니다</h2><p class="sub">순위표가 아니라 실제 답을 봅니다. {case_sub}</p>
 {case_html}
 <h2>같은 일이 벌어진 가수</h2><p class="sub">재판매 글은 많은데 AI의 답에는 드물게 나옵니다.</p><div class="mini">{mini}</div>
-<h2>한 그림으로 보면</h2><p class="sub">점 하나가 가수 한 명입니다. 왼쪽 위에 있을수록 표는 뜨거운데 AI는 덜 말합니다. 빨강은 표 열기 점수가 AI 추천 점수보다 10점 넘게 높은 가수, 파랑은 그 밖의 가수, 빈 동그라미는 AI 추천 순위에 아직 없는 가수입니다. 점을 누르면 그 가수 쪽으로 갑니다.</p>
+<h2>한 그림으로 보면</h2><p class="sub">점 하나가 가수 한 명입니다. 왼쪽 위에 있을수록 표는 뜨거운데 AI는 덜 말합니다. 빨강은 표 열기 점수가 AI 추천 점수보다 10점 넘게 높은 가수, 파랑은 그 밖의 가수, 빈 동그라미는 AI 추천 순위에 아직 없는 가수입니다. 점을 누르면 그 가수 쪽으로 갑니다. AI 추천 순위는 <a href="{GR}/c/content-music">GenRank 음악 아티스트</a>에서 왔습니다.</p>
 {scatter(rows, marks, [r for r in ranked if r["gap"] >= 10])}
 {moved_sec}
-<h2 id="rank">가수 {len(rows)}명 전체</h2><p class="sub">재판매 글은 많은데 AI는 덜 말하는 순서입니다. 이름을 누르면 AI 6곳이 각각 어떻게 답했는지 볼 수 있습니다.</p>
-{table(head, rank_rows(ranked), "rank")}
-<h2>AI 추천에 아직 이름이 없는 가수</h2><p class="sub">표는 팔리는데 GenRank 음악 아티스트 {gen['music_total']:,}명 안에 없습니다.</p>
+<h2 id="rank">가수 {len(rows)}명 전체</h2><p class="sub">재판매 글은 많은데 AI는 덜 말하는 순서입니다. 장르 단추로 거를 수 있고, 이름을 누르면 AI 6곳이 각각 어떻게 답했는지 볼 수 있습니다.</p>
+{filt}{table(head, rank_rows(ranked), "rank")}
+<h2>AI 추천에 아직 이름이 없는 가수</h2><p class="sub">표는 팔리는데 <a href="{GR}/c/content-music">GenRank 음악 아티스트 {gen['music_total']:,}명</a> 안에 없습니다. 이 가수가 나올 만한 질문을 <a href="{GR}/proposals">GenRank에 제안</a>할 수 있습니다.</p>
 {table(head, rank_rows(unranked), "rank")}
 <h2>AI도 아는 인기</h2><p class="sub">재판매 글도 많고 AI도 앞에서 말하는 가수입니다.</p><div class="names">{agree_html}</div>
-<div class="cols" style="margin-top:52px"><div class="box"><h3>팬이라면</h3><p>내 가수가 AI에게 얼마나 불리는지 확인하고, 가수별 공유 카드를 퍼뜨릴 수 있습니다.</p></div>
-<div class="box"><h3>기획사와 마케터라면</h3><p>어느 AI가 우리 가수를 빼먹는지, AI가 어떤 글을 읽고 답하는지 볼 수 있습니다. <a href="sources.html">AI가 읽는 출처</a></p></div></div>
+{alarm}
 <p class="sub" style="margin-top:28px">{period} 올라온 재판매 글을 봤습니다. <a href="method.html">어떻게 쟀나</a></p>"""
     desc0 = None
     desc = f"AI에게 {lead['trials']}번 물어 {lead['mentions']}번 나온 {lead['artist']}, 표는 최고 {up_int(lead['max'])}배. 표가 뜨거운 가수 {len(rows)}명을 AI 6곳의 추천과 맞대 본 순위."
@@ -387,7 +507,7 @@ def main():
         chips = []
         for mid, label in MODELS:
             m, t = r["models"].get(mid, [0, 0])
-            chips.append(f'<div class="chip {"hit" if m else "zero"}"><b>{esc(label)}</b><span>{m}</span> / {t if t else 0}번</div>')
+            chips.append(f'<div class="chip {"hit" if m else "zero"}"><b>{esc(label)}</b><span>{m}</span> / {t}번</div>' if t else f'<div class="chip zero"><b>{esc(label)}</b><span style="font-size:16px">물은 질문 없음</span></div>')
         qrows, instead = [], ""
         for x in sorted(r["questions"], key=lambda x: -x["rate"]):
             qd = gen["questions"].get(x["slug"])
@@ -396,26 +516,40 @@ def main():
                 by_model = {resp["model_id"]: {e["name"]: e["rank"] for e in resp["entities"]} for resp in qd["responses"]}
                 for mid, _ in MODELS:
                     rk = by_model.get(mid, {}).get(r["ai_name"])
-                    cells += f'<td class="c {"hit" if rk else "zero"}">{str(rk) + "번째" if rk else "없음"}</td>'
+                    cells += f'<td class="c {"hit" if rk else "zero"}" data-l="{esc(MODEL_NAME[mid])}">{str(rk) + "번째" if rk else "없음"}</td>'
             else:
                 cells = '<td class="c zero" colspan="6">이번 주 답변은 다음 갱신 때 싣습니다</td>'
-            qrows.append(f'<tr><td><a href="{GR}/q/{q(x["slug"])}">{esc(x["text"])}</a><small>최근 4주 {x["t"]}번 중 {x["m"]}번</small></td>{cells}</tr>')
+            qrows.append(f'<tr><td><a href="{GR}/q/{q(x["slug"])}">{esc(x["text"])}</a><small>최근 4주 {x["t"]}번 중 {x["m"]}번, 누르면 GenRank의 이 질문 쪽으로 갑니다</small></td>{cells}</tr>')
             if qd and not instead:
                 top = [(n, c) for n, c in said[x["slug"]].most_common(9) if n != r["ai_name"]][:8]
                 instead = (f'<h2>같은 질문에 AI가 말한 이름</h2><p class="sub">"{esc(x["text"])}"에 AI 6곳 가운데 몇 곳이 말했는지입니다.</p><div class="names">'
                            + "".join(f"<span>{esc(n)}<b>{c}곳</b></span>" for n, c in top) + "</div>")
         qhead = "<th>질문</th>" + "".join(f"<th>{esc(l)}</th>" for _, l in MODELS)
-        qhtml = f'<h2>질문마다 AI 6곳의 이번 주 답</h2><p class="sub">답에서 {esc(josa(r["artist"], "이가"))} 몇 번째로 나왔는지입니다.</p>{table(qhead, "".join(qrows))}' if qrows else ""
+        qhtml = f'<h2>질문마다 AI 6곳의 이번 주 답</h2><p class="sub">답에서 {esc(josa(r["artist"], "이가"))} 몇 번째로 나왔는지입니다.</p>{table(qhead, "".join(qrows), "qt")}' if qrows else ""
         if r["genre_rank"]:
-            kicker = ", ".join(f"{esc(g)} {t}팀 중 {k}위" for g, k, t in r["genres"]) + f', 음악 아티스트 {gen["music_total"]:,}명 중 {r["ai_rank"]:,}위'
+            kicker = ", ".join(f'<a href="{GR}/c/{q(gk)}">{esc(g)} {t}팀 중 {k}위</a>' for g, k, t, gk in r["genres"]) + f', 음악 아티스트 {gen["music_total"]:,}명 중 {r["ai_rank"]:,}위'
             ai_big, ai_l = f'{r["mentions"]}번', f'{esc(josa(r["artist"], "이가"))} 오른 질문을 AI 6곳에 4주간 물은 답 {r["trials"]}번 가운데 이름이 나온 횟수'
             gr_url = f'{GR}/e/{q(r["ai_slug"])}'
         else:
-            kicker = f'GenRank 음악 아티스트 {gen["music_total"]:,}명 순위에 없음'
+            kicker = f'<a href="{GR}/c/content-music">GenRank 음악 아티스트 {gen["music_total"]:,}명</a> 순위에 없음'
             ai_big, ai_l = "없음", "AI 추천 음악 순위에 아직 이름이 없습니다"
             gr_url = f"{GR}/c/content-music"
-        card = f'<h2>공유 카드</h2><img class="share" src="../card/{q(r["slug"])}.png" width="1200" height="630" alt="{esc(r["artist"])}: AI는 {esc(ai_text(r))}, 표는 최고 {up_int(r["max"])}배"><div class="cta"><a class="btn" href="../card/{q(r["slug"])}.png" download>그림 저장</a><button class="btn" onclick="navigator.clipboard.writeText(location.href).then(()=>this.textContent=\'주소 복사됨\')">주소 복사</button></div>' if has_card else ""
         note = f" {esc(r['note'])}." if r["note"] else ""
+        snap = esc(json.dumps({"n": r["artist"], "week": WEEK, "g": r["genre"], "gr": r["genre_rank"], "gt": r["genre_total"], "m": r["mentions"], "t": r["trials"]}, ensure_ascii=False))
+        share_text = esc(f'{r["artist"]}: AI는 {ai_text(r) if r["trials"] else "아직 모름"}, 표는 최고 {up_int(r["max"])}배. 출처: GenRank.com')
+        topq = max(r["questions"], key=lambda x: x["rate"]) if r["questions"] else None
+        silent = [l for mid, l in MODELS if r["models"].get(mid, [0, 0])[1] and not r["models"][mid][0]]
+        miss = (f'<p class="sub" style="margin-top:14px">최근 4주 동안 한 번도 말하지 않은 곳: <b>{esc(", ".join(silent))}</b>. AI가 어떤 글을 읽고 답하는지는 <a href="../sources.html">AI가 읽는 출처</a>에서 볼 수 있습니다.</p>'
+                if silent and r["genre_rank"] else "")
+        if topq:
+            ask = f"""<div class="ask"><b>AI에게 직접 물어보기</b><q>{esc(topq['text'])}</q><span>GenRank가 AI 6곳에 매주 묻는 질문입니다. 같은 질문을 지금 물어 답에 {esc(josa(r['artist'], '이가'))} 나오는지 확인합니다.</span>
+<div class="cta"><button class="btn fill" type="button" data-copy="{esc(topq['text'])}">질문 복사</button><a class="btn" href="https://search.naver.com/search.naver?query={q(topq['text'])}" rel="noopener">네이버에 묻기</a><a class="btn" href="https://www.google.com/search?q={q(topq['text'])}" rel="noopener">구글에 묻기</a><a class="btn" href="{GR}/q/{q(topq['slug'])}">GenRank의 이 질문</a></div></div>"""
+        else:
+            prop = f'{r["artist"]} 같은 가수가 답에 나올 만한 질문을 제안합니다: "요즘 콘서트 표 구하기 가장 어려운 가수는?"'
+            ask = f"""<div class="ask"><b>GenRank에 질문 제안하기</b><q>요즘 콘서트 표 구하기 가장 어려운 가수는?</q><span>{esc(josa(r['artist'], '은는'))} 아직 AI 추천 순위에 없습니다. 이 가수가 나올 만한 질문을 지수에 넣어 달라고 제안할 수 있습니다.</span>
+<div class="cta"><button class="btn fill" type="button" data-copy="{esc(prop)}">제안 글 복사</button><a class="btn" href="{GR}/proposals">GenRank 제안 쪽 열기</a></div></div>"""
+        acts = f'<div class="cta" style="margin:0 0 14px"><button class="btn fill" type="button" data-save="{snap}">내 가수로 저장</button><button class="btn" type="button" data-share="{share_text}">결과 공유</button><a class="btn" href="../feed.xml">매주 피드로 받기</a></div>'
+        card = f'<h2>공유 카드</h2><img class="share" src="../card/{q(r["slug"])}.png" width="1200" height="630" alt="{esc(r["artist"])}: AI는 {esc(ai_text(r))}, 표는 최고 {up_int(r["max"])}배"><div class="cta"><a class="btn" href="../card/{q(r["slug"])}.png" download>그림 저장</a><button class="btn" type="button" data-share="{share_text}">카드와 함께 공유</button><button class="btn" type="button" data-copy="">주소 복사</button></div>' if has_card else ""
         pv, wk = r["prev"], ""
         if pv and (pv["genre_rank"] or pv["trials"]):
             fmt_g = lambda d: f'{esc(d["genre"])} {d["genre_total"]}팀 중 {d["genre_rank"]}위' if d["genre_rank"] else "순위에 없음"
@@ -427,12 +561,14 @@ def main():
             wk = (f'<h2>지난주와 견주면</h2><p class="sub">GenRank가 재는 가수와 질문은 매주 늘거나 줄어, 전체 수도 함께 적습니다.</p>'
                   + table(f'<th></th><th>{esc(gen["prev"]["week"])} 주</th><th>{esc(WEEK)} 주</th>', wrows))
         body = f"""<section class="hero"><div class="kicker">{kicker}</div>
-<h1>{esc(r['artist'])}</h1><p>{esc(r['desc'])} 표 열기 <b>{esc(r['heat_label'])}</b>, AI 추천 <b>{esc(ai_text(r))}</b>.{note}</p>
+<h1>{esc(r['artist'])}</h1><p>{esc(r['desc']) + ' ' if r['desc'] else ''}표 열기 <b>{esc(r['heat_label'])}</b>, AI 추천 <b>{esc(ai_text(r))}</b>.{note}</p>
 <div class="pair"><div class="big hot"><div class="n">{r['listings']:,}건</div><div class="l">정가의 1.5배 이상을 부른 재판매 글. 중앙값 {r['median']}배, 열에 아홉은 {r['p90']}배 이하, 최고 {r['max']}배. 공연 {r['shows']}개, 글을 본 날짜 {r['first']}부터 {r['last']}까지</div></div>
 <div class="big ai"><div class="n">{ai_big}</div><div class="l">{ai_l}</div></div></div></section>
-<h2>AI 6곳은 각각 몇 번 말했나</h2><p class="sub">최근 4주 동안 이름을 말한 횟수와 물은 횟수입니다.</p><div class="chips">{''.join(chips)}</div>
+<h2>지금 할 수 있는 일</h2><p class="sub">저장해 두면 다음에 열 때 첫 화면 맨 위에 이 가수의 그 주 자리가 먼저 보입니다.</p>
+{acts}{ask}
+<h2>AI 6곳은 각각 몇 번 말했나</h2><p class="sub">최근 4주 동안 이름을 말한 횟수와 물은 횟수입니다. 값은 <a href="{gr_url}">GenRank의 {esc(r['artist'] if r['genre_rank'] else '음악 아티스트')} 쪽</a>에서 왔습니다.</p><div class="chips">{''.join(chips)}</div>{miss}
 {wk}{qhtml}{instead}{card}
-<h2>지금 할 수 있는 일</h2><div class="next">
+<h2>더 할 수 있는 일</h2><div class="next">
 <a href="{GR}/proposals"><b>GenRank에 질문 제안하기</b><span>이 가수가 나올 만한 질문이 지수에 없다면 제안할 수 있습니다.</span></a>
 <a href="{gr_url}"><b>GenRank에서 매주 확인하기</b><span>AI의 답은 매주 바뀝니다. 다음 주 자리를 확인하세요.</span></a>
 <a href="https://ent.kocca.kr/"><b>웃돈 붙은 표 신고하기</b><span>표는 공식 예매처에서 사고, 정가보다 비싼 재판매는 신고할 수 있습니다.</span></a></div>
@@ -454,15 +590,15 @@ def main():
     drows = "".join(
         f'<tr><td class="no">{i}</td><td><b>{esc(k)}</b></td><td class="c">{d["n"]}</td><td class="h">{esc(", ".join(sorted(d["models"])))}</td></tr>'
         for i, (k, d) in enumerate(sorted(dom.items(), key=lambda x: -x[1]["n"])[:30], 1))
-    qlist = "".join(f'<span>{esc(qd["text"])}</span>' for qd in gen["questions"].values())
+    qlist = "".join(f'<a href="{GR}/q/{q(s)}">{esc(qd["text"])}</a>' for s, qd in gen["questions"].items())
     body = f"""<section class="hero"><div class="kicker">AI가 읽는 출처</div><h1>AI는 누구 글을 읽고 가수를 추천할까</h1>
 <p>가수들이 오른 질문 {len(gen['questions'])}개에 AI 6곳이 내놓은 답 {answers}개에서, 답과 함께 내놓은 출처를 모았습니다. AI가 가수를 말할 때 어떤 곳을 참고하는지 보입니다.</p></section>
 {table('<th></th><th>출처</th><th>인용한 답 수</th><th class="h">인용한 AI</th>', drows)}
-<h2>모은 질문</h2><div class="names">{qlist}</div>
+<h2>모은 질문</h2><p class="sub">질문을 누르면 GenRank의 그 질문 쪽으로 갑니다.</p><div class="names">{qlist}</div>
 <div class="cta"><a class="btn fill" href="{GR}/sources">GenRank 출처 전체 보기</a><a class="btn" href="index.html">첫 화면</a></div>"""
     if gen.get("questions_missing"):
         body += f'<p class="sub" style="margin-top:20px">이번 주는 가수들이 오른 질문 {gen["questions_total"]}개 가운데 {len(gen["questions"])}개의 답을 실었습니다. 나머지는 다음 갱신 때 싣습니다.</p>'
-    (SITE / "sources.html").write_text(page(f"AI가 읽는 출처: K-Pop 추천의 근거 | {NAME}", f"AI 6곳이 K-Pop 가수를 추천할 때 근거로 든 매체 {len(dom)}곳을 인용 횟수 순으로 모았습니다.", body, "sources.html", image=f"card/{lead['slug']}.png"), encoding="utf-8")
+    (SITE / "sources.html").write_text(page(f"AI가 읽는 출처: 가수 추천의 근거 | {NAME}", f"AI 6곳이 가수를 추천할 때 근거로 든 매체 {len(dom)}곳을 인용 횟수 순으로 모았습니다.", body, "sources.html", image=f"card/{lead['slug']}.png"), encoding="utf-8")
     pages.append("sources.html")
 
     # 어떻게 쟀나
@@ -474,8 +610,32 @@ def main():
 <p class="sub">같은 기간에 본 글은 모두 {tickets["total"]:,}건입니다. 그중 뮤지컬 {tickets["musical"]:,}건과 가수를 정할 수 없는 글(축제, 여러 가수가 함께 서는 공연 등) {tickets["unmatched"]:,}건은 뺐습니다. 가수별 값은 가운데 값(중앙값), 열에 아홉이 그 아래인 값, 가장 높은 값 세 가지로 적습니다.</p>
 <h2>갱신</h2><p class="sub">GenRank 지수가 바뀌는 주마다 다시 만듭니다. 지난주 값을 함께 남겨 두고 이번 주 값 옆에 적습니다. 장르에 든 팀 수가 주마다 달라, 자리가 움직였는지는 장르 안에서 앞에서 몇 퍼센트 자리인지로 견줍니다. 가수 묶음은 공연 이름으로 나누며, 유닛 공연은 그룹 순위와 맞댔습니다.</p>
 <div class="cta"><a class="btn fill" href="{GR}">GenRank.com</a><a class="btn" href="index.html">첫 화면</a></div>"""
-    (SITE / "method.html").write_text(page(f"어떻게 쟀나 | {NAME}", "AI 추천과 표 열기를 어떻게 쟀고 틈을 어떻게 계산했는지 적었습니다.", body, "method.html"), encoding="utf-8")
+    (SITE / "method.html").write_text(page(f"어떻게 쟀나 | {NAME}", "AI 추천과 표 열기를 어떻게 쟀고 틈을 어떻게 계산했는지 적었습니다.", body, "method.html", image=f"card/{lead['slug']}.png"), encoding="utf-8")
     pages.append("method.html")
+
+    # 화면 스크립트가 읽는 값(쪽에 이미 보이는 가수별 값만)
+    pv = lambda d: {"g": d["genre"], "gr": d["genre_rank"], "gt": d["genre_total"], "m": d["mentions"], "t": d["trials"]}
+    arts = []
+    for r in rows:
+        tq = max(r["questions"], key=lambda x: x["rate"]) if r["questions"] else None
+        arts.append({"n": r["artist"], "s": r["slug"], "l": r["listings"], "max": up_int(r["max"]), "heat": r["heat"], "hl": r["heat_label"], "ai": r["ai_pct"], "gap": r["gap"],
+                     "g": r["genre"], "gk": r["genre_key"], "gr": r["genre_rank"], "gt": r["genre_total"], "m": r["mentions"], "t": r["trials"], "e": r["ai_slug"] if r["genre_rank"] else None,
+                     "md": [[l, *r["models"].get(mid, [0, 0])] for mid, l in MODELS], "q": tq["text"] if tq else None,
+                     "p": pv(r["prev"]) if r["prev"] and (r["prev"]["genre_rank"] or r["prev"]["trials"]) else None})
+    (SITE / "data.json").write_text(json.dumps({"week": WEEK, "prev": prev_week, "artists": arts}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (SITE / "app.js").write_text(JS, encoding="utf-8")
+    home = BASE_URL or "."
+    items = "".join(f'<li>{esc(r["artist"])}: {esc(r["genre"])} {r["prev"]["genre_total"]}팀 중 {r["prev"]["genre_rank"]}위에서 {r["genre_total"]}팀 중 {r["genre_rank"]}위</li>' for r in moved)
+    summary = (f'<p>AI에게 {lead["trials"]}번 물어 {esc(lead["artist"])} 이름은 {lead["mentions"]}번 나왔고, 같은 때 표는 최고 {up_int(lead["max"])}배에 불렸습니다.</p>'
+               + (f"<p>지난주와 견주어 자리가 크게 움직인 가수</p><ul>{items}</ul>" if items else "") + "<p>출처: GenRank.com</p>")
+    (SITE / "feed.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom"><title>{esc(NAME)} 주간 갱신</title><id>{esc(home)}/</id>'
+                                   f'<link href="{esc(home)}/"/><link rel="self" href="{esc(home)}/feed.xml"/><updated>{WEEK}T00:00:00+09:00</updated><author><name>{esc(NAME)}</name></author>'
+                                   f'<entry><title>{WEEK} 주: {esc(lead["artist"])} AI {lead["trials"]}번 중 {lead["mentions"]}번, 표는 최고 {up_int(lead["max"])}배</title><id>{esc(home)}/#{WEEK}</id>'
+                                   f'<link href="{esc(home)}/"/><updated>{WEEK}T00:00:00+09:00</updated><content type="html">{esc(summary)}</content></entry></feed>', encoding="utf-8")
+    ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ai-missed//weekly//KO", "BEGIN:VEVENT", "UID:weekly@ai-missed", "DTSTAMP:20261227T000000Z",
+           "DTSTART:20270106T000000Z", "DURATION:PT10M", "RRULE:FREQ=WEEKLY;BYDAY=WE", f"SUMMARY:{NAME} 이번 주 값 확인",
+           f"DESCRIPTION:AI의 답은 매주 바뀝니다. 내 가수의 이번 주 자리를 확인합니다. {home}/", f"URL:{home}/", "END:VEVENT", "END:VCALENDAR"]
+    (SITE / "weekly.ics").write_text("\r\n".join(ics) + "\r\n", encoding="utf-8")
 
     root = urllib.parse.urlparse(BASE_URL).path.rstrip("/") + "/"  # 어느 깊이에서 열려도 깨지지 않게 뿌리 경로로
     (SITE / "404.html").write_text(page(f"찾는 쪽이 없습니다 | {NAME}", "찾는 쪽이 없습니다.", f'<section class="hero"><h1>찾는 쪽이 없습니다</h1><div class="cta"><a class="btn fill" href="{root}index.html">첫 화면으로</a></div></section>', "404.html", up=root), encoding="utf-8")
@@ -485,7 +645,7 @@ def main():
         urls = "".join(f"<url><loc>{BASE_URL}/{q(p)}</loc><lastmod>{WEEK}</lastmod></url>" for p in pages)
         (SITE / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>', encoding="utf-8")
     (SITE / "robots.txt").write_text(robots, encoding="utf-8")
-    need = ["index.html", "sources.html", "method.html", "style.css"] + [f"a/{r['slug']}.html" for r in rows]
+    need = ["index.html", "sources.html", "method.html", "style.css", "app.js", "data.json", "feed.xml", "weekly.ics"] + [f"a/{r['slug']}.html" for r in rows]
     lost = [p for p in need if not (SITE / p).exists() or (SITE / p).stat().st_size < 200]
     if lost:
         raise SystemExit(f"빌드 검사 실패: {lost[:5]}")
