@@ -69,10 +69,11 @@ def build_home(c):
 <a href="feed.xml"><b>피드로 받기</b><span>피드 읽는 앱에 이 주소를 넣으면 주마다 달라진 자리를 받습니다.</span></a>
 <a href="weekly.ics" download><b>달력에 넣기</b><span>매주 수요일 아침에 확인하도록 달력 일정을 넣습니다.</span></a>
 <a href="#finder"><b>내 가수 저장하기</b><span>저장한 가수는 다음에 열 때 맨 위에 먼저 보입니다.</span></a></div>"""
-    body = f"""<div id="mine"></div><section class="hero">
+    body = f"""<div id="mine"></div>{c.quiz}<section class="hero">
+<h2 style="margin-top:0">내 가수는 AI에 몇 번 나올까</h2>
 {finder}
 <div class="kicker" style="margin-top:30px">{esc(hero_q)}</div>
-<h1>AI에게 <span class="ai">{lead['trials']}번</span> 물었습니다.<br>{esc(josa(lead['artist'], '은는'))} <span class="ai">{lead['mentions']}번</span> 나왔습니다.<br>같은 때 표는 최고 <span class="hot">{up_int(lead['max'])}배</span>에 불렸습니다.</h1>
+<p class="h1">AI에게 <span class="ai">{lead['trials']}번</span> 물었습니다.<br>{esc(josa(lead['artist'], '은는'))} <span class="ai">{lead['mentions']}번</span> 나왔습니다.<br>같은 때 표는 최고 <span class="hot">{up_int(lead['max'])}배</span>에 불렸습니다.</p>
 <p>AI가 말하지 않는 가수의 표에도 웃돈이 붙습니다. 재판매 글이 많이 올라온 가수 {len(rows)}명을 AI 6곳의 추천과 맞대어, AI가 아직 말하지 않는 인기를 찾아냅니다.</p>
 <div class="pair"><div class="big hot"><div class="n">{lead['listings']:,}건</div><div class="l">{esc(lead['artist'])} 공연 표에 정가의 1.5배 이상을 부른 재판매 글. 중앙값 {lead['median']}배</div></div>
 <div class="big ai"><div class="n">{lead['genre_rank']}위</div><div class="l">AI 추천 <a href="{GR}/c/{q(lead['genre_key'])}">{esc(lead['genre'])} {lead['genre_total']}팀</a> 중 <a href="{GR}/e/{q(lead['ai_slug'])}">{esc(lead['artist'])}</a>의 자리</div></div></div>
@@ -92,7 +93,7 @@ def build_home(c):
 {alarm}
 <p class="sub" style="margin-top:28px">{period} 올라온 재판매 글을 봤습니다. <a href="method.html">어떻게 쟀나</a></p>"""
     desc0 = None
-    desc = f"AI에게 {lead['trials']}번 물어 {lead['mentions']}번 나온 {lead['artist']}, 표는 최고 {up_int(lead['max'])}배. 표가 뜨거운 가수 {len(rows)}명을 AI 6곳의 추천과 맞대 본 순위."
-    (SITE / "index.html").write_text(page(f"{NAME}: 표는 뜨거운데 AI는 말하지 않는 가수", desc, body, "index.html", image=f"card/{lead['slug']}.png"), encoding="utf-8")
+    desc = f"AI에게 {lead['trials']}번 물어 {lead['mentions']}번 나온 {lead['artist']}, 표는 최고 {up_int(lead['max'])}배. 표가 뜨거운 가수 {len(rows)}명을 AI 6곳의 이번 주 답으로 푸는 다섯 문제 맞히기."
+    (SITE / "index.html").write_text(page(f"{NAME}: 표는 뜨거운데 AI는 말하지 않는 가수 맞히기", desc, body, "index.html", image=f"card/{lead['slug']}.png"), encoding="utf-8")
     pages.append("index.html")
     c.moved, c.prev_week = moved, prev_week
