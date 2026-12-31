@@ -13,9 +13,9 @@ nav a:first-child{margin-left:0}
 nav a:hover{color:var(--ink)}
 .hero{padding:28px 0 36px}
 .kicker{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--mute)}
-.hero h1{font-size:clamp(30px,5.2vw,56px);line-height:1.14;letter-spacing:-.035em;margin:14px 0 18px;font-weight:900}
-.hero h1 .ai{color:var(--ai)}
-.hero h1 .hot{color:var(--hot)}
+.hero h1,.hero p.h1{font-size:clamp(30px,5.2vw,56px);line-height:1.14;letter-spacing:-.035em;margin:14px 0 18px;font-weight:900}
+.hero h1 .ai,.hero p.h1 .ai{color:var(--ai)}
+.hero h1 .hot,.hero p.h1 .hot{color:var(--hot)}
 .hero p{font-size:18px;max-width:700px;color:#3a352e;margin:0}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:32px 0 8px}
 .big{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
@@ -122,6 +122,28 @@ tr[hidden]{display:none!important}
 .gapm{display:none}
 footer{margin:64px 0 40px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 
+/* ---------- 맞히기 게임(첫 화면) ---------- */
+.quiz{padding:26px 0 8px}
+.quiz h1{font-size:clamp(26px,4.4vw,44px);line-height:1.18;letter-spacing:-.03em;margin:0 0 10px;font-weight:900}
+.quiz .lede{font-size:16px;color:#3a352e;margin:0 0 16px;max-width:700px}
+.qbox{border:2px solid var(--ink);border-radius:16px;padding:20px;background:#fffdf8;min-height:250px}
+.qq{font-size:21px;font-weight:800;line-height:1.35;margin:8px 0 8px;letter-spacing:-.02em}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opts.four{grid-template-columns:repeat(4,1fr)}
+.opt{display:block;text-align:left;padding:16px;border-radius:12px;border:1.5px solid var(--ink);background:#fff;cursor:pointer;font-family:inherit;color:var(--ink);min-height:64px}
+.opt:hover,.opt:focus-visible{background:var(--ink);color:#fff}
+.opt b{display:block;font-size:19px}
+.opt span{display:block;font-size:13px;margin-top:4px;color:var(--hot);font-weight:700}
+.opt:hover span,.opt:focus-visible span{color:#fff}
+.verdict.ok{color:var(--ai)}
+.verdict.no{color:var(--hot)}
+.qbox .verdict{font-size:17px;font-weight:700;margin:0 0 12px}
+.rv{padding:10px 0;border-top:1px solid var(--line)}
+.rv b{font-size:17px}
+.rv .bar{margin:6px 0 4px}
+.score{font-size:22px;margin:6px 0;font-weight:700}
+.score b{font-size:64px;font-weight:900;letter-spacing:-.04em;color:var(--hot)}
+
 /* ---------- 휴대폰(720px 이하): 표는 칸 묶음으로, 산점도는 좁은 그림으로, 단추와 누르는 칸은 크게 ---------- */
 @media(max-width:720px){
   .mini,.next{grid-template-columns:1fr}
@@ -146,7 +168,6 @@ footer{margin:64px 0 40px;padding-top:18px;border-top:1px solid var(--line);font
   .big{padding:18px}
   .case{padding:18px}
   .find{padding:14px}
-}
 table.qt thead{display:none}
 table.qt tr{display:grid;grid-template-columns:repeat(3,1fr);padding:10px 6px;border-bottom:1px solid var(--line)}
 table.qt td{border:0;padding:4px 6px}
@@ -157,3 +178,8 @@ table.qt td[colspan]{grid-column:1/-1}
 .hero{padding:34px 0 18px}
 td,th{padding:11px 10px}
 h2{margin-top:40px}
+.opts{grid-template-columns:1fr}
+.opts.four{grid-template-columns:1fr 1fr}
+.qbox{padding:16px}
+.qq{font-size:18px}
+}
