@@ -21,6 +21,21 @@ AI 추천에는 잘 안 나오는데 공연 표는 몇 배에 불리는 가수�
 - AI가 읽는 출처: AI가 답의 근거로 든 매체
 - 어떻게 쟀나
 
+## 코드에서 볼 곳
+| 볼 것 | 파일 |
+|---|---|
+| 상태 알림(불러오는 중, 응답이 늦을 때, 실패와 다시 불러오기, 빈 결과, 없는 이름, 갱신 지연) | assets/app.js 의 state, fetchData, find 와 갱신 지연 띠 |
+| 가수 찾기와 `?a=가수이름` 주소, 뒤로 가기 | assets/app.js 의 find, show, fromUrl |
+| 내 가수 저장과 다시 열었을 때 맨 위 표시 | assets/app.js 의 load, store, renderMine |
+| 결과에 따라 달라지는 다음 할 일 | assets/app.js 의 nextStep, page_home.py 의 next_step |
+| 휴대폰 배치(720px 이하) | assets/style.css 의 @media 묶음, sitelib.py 의 scatter_svg(narrow) |
+| 가수마다 따로 열리는 주소와 그 쪽의 제목, 설명, 공유 그림 | page_artist.py 의 build_artists, sitelib.py 의 page 와 make_card |
+| GenRank 장르 쪽, 가수 쪽, 질문 쪽 링크 | sitelib.py 의 rank_rows 와 case_block, page_artist.py |
+| 점수 계산(표 열기, AI 추천, 틈) | sitelib.py 의 build_rows |
+| 주간 갱신 일정과 값 저장 | .github/workflows/weekly.yml 의 schedule, refresh.py |
+| 첫 화면 | page_home.py |
+| 출처 쪽, 방법 쪽, data.json, feed.xml, weekly.ics | page_misc.py |
+
 ## 휴대폰 화면
 375px 너비에서 찍은 화면입니다. 산점도는 좁은 화면용 그림을 따로 그리고, 표는 칸 묶음으로 바뀝니다.
 
@@ -49,7 +64,7 @@ data/tickets.json 은 공개된 재판매 글 가운데 정가의 1.5배 이상�
 ## 만드는 법
 ```
 python -X utf8 refresh.py      # GenRank 값 받기 (주 1회, 약 100건)
-python -X utf8 build_site.py   # site/ 에 정적 쪽 생성
+python -X utf8 build_site.py   # site/ 에 정적 쪽 생성 (sitelib.py, page_*.py, assets/ 를 함께 씀)
 ```
 배포 주소가 정해지면 BASE_URL 환경 변수를 주어 canonical, og:image, sitemap 을 만듭니다. 사이트는 임시 폴더에 다 만들고 검사한 뒤 한 번에 바꿉니다. .github/workflows/weekly.yml 이 주마다 값을 받아 다시 만들어 올립니다.
 
