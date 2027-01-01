@@ -1,4 +1,11 @@
-/* AI가 놓친 인기: 화면 모양. 아래쪽 @media(max-width:720px) 묶음이 휴대폰 배치다. */
+/* AI가 놓친 인기: 화면 모양. 아래쪽 @media(max-width:720px) 묶음이 휴대폰 배치다.
+   디자인에서 정한 것
+   - 색은 뜻이 있는 두 가지만 쓴다. 빨강(--hot)은 표의 열기(재판매 글, 웃돈), 파랑(--ai)은 AI의 답. 화면 어디서나 같은 뜻이다.
+   - 바탕은 공연 표 종이 색(--paper), 글자는 먹색(--ink). 그라데이션, 그림자, 이모지 아이콘은 쓰지 않는다.
+   - 글꼴은 한 가지, 굵기 900(제목과 숫자)과 400(본문)의 대비로 위계를 만든다. 숫자가 주인공인 자리(점수, 배수)는 크게 쓴다.
+   - 테두리는 두 단계: 지금 답해야 하는 칸(문제 칸, 찾기 칸)은 먹색 2px, 읽기만 하는 칸은 옅은 1px.
+   - 첫 화면은 문제 한 칸이 주인공이다. 설명은 문제 아래로 내렸다.
+   - 휴대폰: 답 단추는 세로로 쌓고 높이 64px 이상, 장르 단추와 링크는 44px 안팎, 표는 칸 묶음으로, 산점도는 좁은 그림으로 바꾼다. */
 :root{--ink:#16130f;--paper:#f6f1e7;--card:#fffdf8;--hot:#e4002b;--ai:#2447d8;--mute:#6b645a;--line:#ded6c6}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.55;word-break:keep-all}
@@ -125,7 +132,8 @@ footer{margin:64px 0 40px;padding-top:18px;border-top:1px solid var(--line);font
 /* ---------- 맞히기 게임(첫 화면) ---------- */
 .quiz{padding:26px 0 8px}
 .quiz h1{font-size:clamp(26px,4.4vw,44px);line-height:1.18;letter-spacing:-.03em;margin:0 0 10px;font-weight:900}
-.quiz .lede{font-size:16px;color:#3a352e;margin:0 0 16px;max-width:700px}
+.quiz #qgenre{margin:12px 0 0}
+.hero h1.small{font-size:clamp(24px,3.6vw,36px);margin:0 0 14px}
 .qbox{border:2px solid var(--ink);border-radius:16px;padding:20px;background:#fffdf8;min-height:250px}
 .qq{font-size:21px;font-weight:800;line-height:1.35;margin:8px 0 8px;letter-spacing:-.02em}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}

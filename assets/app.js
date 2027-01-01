@@ -211,7 +211,7 @@
     if (!hit.length) {   // 찾는 이름이 없을 때
       sug.innerHTML = '';
       fstate.innerHTML = '<p class="state" role="status">"' + esc(input.value.trim()) + '" 이름은 재판매 글을 본 가수 ' + DATA.artists.length +
-        '명 안에 없습니다. 이름을 줄여 다시 찾거나 <a href="#rank">전체 표</a>에서 골라 보세요. AI 추천만 보려면 <a href="' + GR +
+        '명 안에 없습니다. 이름을 줄여 다시 찾거나 <a href="artists.html#rank">전체 표</a>에서 골라 보세요. AI 추천만 보려면 <a href="' + GR +
         '/c/content-music">GenRank 음악 아티스트 순위</a>에서 찾을 수 있습니다.</p>';
       return;
     }
@@ -243,6 +243,7 @@
 
   function ready() {
     renderMine();
+    if (!input) return;   // 첫 화면(게임)에는 찾기 칸이 없고 내 가수만 보인다
     if (want) { pick(want); want = null; }
     else if (new URLSearchParams(location.search).get('a')) fromUrl();
     else if (input.value) find();
@@ -269,6 +270,8 @@
   if (input) {
     input.addEventListener('input', function () { find(false); });
     input.form.addEventListener('submit', function (ev) { ev.preventDefault(); find(true); });
+    fetchData();
+  } else if (mineBox) {
     fetchData();
   }
 })();

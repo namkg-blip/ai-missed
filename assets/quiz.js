@@ -15,6 +15,7 @@
   var round = [];      // 이번 판의 문제
   var at = 0, right = 0, missSeen = 0, missRight = 0;
   var waiting = null;  // 문제를 읽기 전에 누른 답
+  var genre = '';      // 고른 장르(빈 값은 전체)
 
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (ch) {
@@ -39,7 +40,7 @@
   }
   function showBest() {
     var o = loadBest();
-    if (o && bestBox) bestBox.textContent = Q.week + ' 주 내 최고 점수는 ' + ROUND + '문제 중 ' + o.best + '개입니다(' + o.plays + '판). 문제는 GenRank 값이 바뀌는 주마다 새로 나옵니다.';
+    if (o && bestBox) bestBox.textContent = 'AI 6곳의 실제 답으로 만든 다섯 문제입니다. ' + Q.week + ' 주 내 최고 점수는 ' + ROUND + '문제 중 ' + o.best + '개입니다(' + o.plays + '판). 문제는 GenRank 값이 바뀌는 주마다 새로 나옵니다.';
   }
 
   // ---------- 상태 알림 ----------
@@ -80,9 +81,10 @@
     return a;
   }
   function start(keepFirst) {
-    var miss = shuffle(Q.duels.filter(function (d) { return d.miss; }));
-    var known = shuffle(Q.duels.filter(function (d) { return !d.miss; }));
-    var counts = shuffle(Q.counts);
+    function inGenre(d) { return !genre || d.g === genre; }   // 고른 장르의 문제만
+    var miss = shuffle(Q.duels.filter(function (d) { return d.miss && inGenre(d); }));
+    var known = shuffle(Q.duels.filter(function (d) { return !d.miss && inGenre(d); }));
+    var counts = shuffle(Q.counts.filter(inGenre));
     // 처음 열었을 때는 화면에 이미 그려 둔 문제에서 시작한다
     if (keepFirst && root.dataset.first) {
       var f = root.dataset.first.split('|');
@@ -92,7 +94,7 @@
       });
     }
     round = [miss[0], counts[0], known[0], miss[1], counts[1]].filter(Boolean);
-    round = round.concat(miss.slice(2), known.slice(1)).slice(0, ROUND);
+    round = round.concat(miss.slice(2), known.slice(1), counts.slice(2)).slice(0, ROUND);
     at = 0; right = 0; missSeen = 0; missRight = 0;
     ask();
     showBest();
@@ -101,10 +103,10 @@
   // ---------- 문제 ----------
   function ask() {
     var it = round[at], h;
-    h = '<div class="kicker">' + (at + 1) + '번 문제, ' + esc(Q.week) + ' 주 측정</div>' +
+    h = '<div class="kicker">' + (at + 1) + '번 문제' + (genre ? ', ' + esc(genre) : '') + ', ' + esc(Q.week) + ' 주 측정</div>' +
       '<p class="qq">AI 6곳에 물었습니다. "' + esc(it.q) + '"</p>';
     if (it.type === 'duel') {
-      h += '<p class="sub" style="margin:0 0 12px">최근 4주 답 ' + it.a.t + '개에서 AI가 더 자주 말한 가수는 누구일까요? 실마리는 공연 표에 붙은 웃돈입니다.</p><div class="opts">';
+      h += '<p class="sub" style="margin:0 0 12px">최근 4주 답 ' + it.a.t + '개에서 AI가 더 자주 말한 쪽을 누르세요. 실마리는 공연 표에 붙은 웃돈입니다.</p><div class="opts">';
       ['a', 'b'].forEach(function (k) {
         h += '<button type="button" class="opt" data-ans="' + k + '"><b>' + esc(it[k].n) + '</b><span>재판매 글 ' + num(it[k].l) + '건, 최고 ' + it[k].max + '배</span></button>';
       });
@@ -164,15 +166,22 @@
       (missRight < missSeen ? '틀린 문제의 가수를 아래에서 찾아 AI 6곳이 각각 어떻게 답했는지 봅니다. ' : 'AI보다 먼저 아는 편입니다. 결과를 공유해 다른 팬과 견줘 봅니다. ') +
       '내 가수가 AI에 덜 나온다면 저장해 두고 다음 주에 자리가 움직이는지 봅니다.</p>' +
       '<div class="cta"><button class="btn fill" type="button" data-share="' + esc(text) + '" data-url="' + esc(location.origin + location.pathname) + '">결과 공유</button>' +
-      '<button class="btn" type="button" id="qagain">다른 문제로 한 판 더</button><a class="btn" href="#finder">내 가수 찾기</a><a class="btn" href="weekly.ics" download>다음 주 문제 달력에 넣기</a></div>' +
+      '<button class="btn" type="button" id="qagain">다른 문제로 한 판 더</button><a class="btn" href="artists.html#finder">내 가수 찾기</a><a class="btn" href="weekly.ics" download>다음 주 문제 달력에 넣기</a></div>' +
       '<p class="hint">이번 주 내 최고 점수: ' + round.length + '문제 중 ' + o.best + '개(' + o.plays + '판)</p>';
     box.innerHTML = h;
     showBest();
   }
 
   root.addEventListener('click', function (ev) {
-    var el = ev.target.closest('.opt,#qnext,#qagain,#qretry');
+    var el = ev.target.closest('.opt,#qnext,#qagain,#qretry,[data-genre]');
     if (!el) return;
+    if (el.dataset.genre !== undefined) {   // 장르를 고르면 그 장르 문제로 새 판을 시작한다
+      if (!Q) return;
+      genre = el.dataset.genre;
+      root.querySelectorAll('[data-genre]').forEach(function (x) { x.setAttribute('aria-pressed', x === el ? 'true' : 'false'); });
+      start(false);
+      return;
+    }
     if (el.id === 'qretry') { fetchQuiz(); return; }
     if (el.id === 'qagain') { start(false); box.scrollIntoView({ block: 'nearest' }); return; }
     if (el.id === 'qnext') { at++; if (at < round.length) ask(); else finish(); return; }
