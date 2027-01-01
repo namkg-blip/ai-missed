@@ -70,7 +70,7 @@ def build_artists(c):
 <h1>{esc(r['artist'])}</h1><p>{esc(r['desc']) + ' ' if r['desc'] else ''}표 열기 <b>{esc(r['heat_label'])}</b>, AI 추천 <b>{esc(ai_text(r))}</b>.{note}</p>
 <div class="pair"><div class="big hot"><div class="n">{r['listings']:,}건</div><div class="l">정가의 1.5배 이상을 부른 재판매 글. 중앙값 {r['median']}배, 열에 아홉은 {r['p90']}배 이하, 최고 {r['max']}배. 공연 {r['shows']}개, 글을 본 날짜 {r['first']}부터 {r['last']}까지</div></div>
 <div class="big ai"><div class="n">{ai_big}</div><div class="l">{ai_l}</div></div></div></section>
-<h2>지금 할 수 있는 일</h2><p class="sub">저장해 두면 다음에 열 때 첫 화면 맨 위에 이 가수의 그 주 자리가 먼저 보입니다.</p>
+<h2>지금 할 수 있는 일</h2><p class="sub">저장해 두면 다음에 열 때 첫 화면에 이 가수의 그 주 자리가 먼저 보입니다.</p>
 <p class="nextstep">{next_step(r, "../")}</p>
 {acts}{ask}
 <h2>AI 6곳은 각각 몇 번 말했나</h2><p class="sub">최근 4주 동안 이름을 말한 횟수와 물은 횟수입니다. 값은 <a href="{gr_url}">GenRank의 {esc(r['artist'] if r['genre_rank'] else '음악 아티스트')} 쪽</a>에서 왔습니다.</p><div class="chips">{''.join(chips)}</div>{miss}
