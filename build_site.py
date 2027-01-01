@@ -64,7 +64,7 @@ def main():
         urls = "".join(f"<url><loc>{BASE_URL}/{q(p)}</loc><lastmod>{WEEK}</lastmod></url>" for p in pages)
         (SITE / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>', encoding="utf-8")
     (SITE / "robots.txt").write_text(robots, encoding="utf-8")
-    need = ["index.html", "sources.html", "method.html", "style.css", "app.js", "quiz.js", "quiz.json", "data.json", "feed.xml", "weekly.ics"] + [f"a/{r['slug']}.html" for r in rows]
+    need = ["index.html", "artists.html", "sources.html", "method.html", "style.css", "app.js", "quiz.js", "quiz.json", "data.json", "feed.xml", "weekly.ics"] + [f"a/{r['slug']}.html" for r in rows]
     lost = [p for p in need if not (SITE / p).exists() or (SITE / p).stat().st_size < 200]
     if lost:
         raise SystemExit(f"빌드 검사 실패: {lost[:5]}")

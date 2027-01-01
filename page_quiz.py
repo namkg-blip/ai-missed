@@ -39,7 +39,7 @@ def make_pool(ranked, gen):
             used[ra["artist"]] += 1
             used[rb["artist"]] += 1
             took += 1
-            duels.append({"type": "duel", "q": gen["questions"][slug]["text"], "qs": slug, "a": _side(ra, xa), "b": _side(rb, xb),
+            duels.append({"type": "duel", "q": gen["questions"][slug]["text"], "qs": slug, "a": _side(ra, xa), "b": _side(rb, xb), "g": ra["genre"],
                           "miss": xb["m"] > xa["m"]})  # miss: 표가 뜨거운 a 를 AI가 덜 말함
     counts = []
     for r in sorted(ranked, key=lambda r: (-r["gap"], -r["listings"]))[:14]:
@@ -47,7 +47,7 @@ def make_pool(ranked, gen):
         if not xs:
             continue
         x = max(xs, key=lambda x: (x["t"], x["rate"]))
-        counts.append({"type": "count", "q": x["text"], "qs": x["slug"], "a": _side(r, x),
+        counts.append({"type": "count", "q": x["text"], "qs": x["slug"], "a": _side(r, x), "g": r["genre"],
                        "ans": next(i for i, (lo, hi, _) in enumerate(RANGES) if lo <= x["m"] <= hi), "miss": r["gap"] >= 10})
     return duels, counts
 
@@ -57,7 +57,7 @@ def quiz_static(item, week):
     a, b = item["a"], item["b"]
     opt = lambda k, s: (f'<button type="button" class="opt" data-ans="{k}"><b>{esc(s["n"])}</b><span>재판매 글 {s["l"]:,}건, 최고 {s["max"]}배</span></button>')
     return (f'<div class="kicker">1번 문제, {esc(week)} 주 측정</div><p class="qq">AI 6곳에 물었습니다. "{esc(item["q"])}"</p>'
-            f'<p class="sub" style="margin:0 0 12px">최근 4주 답 {a["t"]}개에서 AI가 더 자주 말한 가수는 누구일까요? 실마리는 공연 표에 붙은 웃돈입니다.</p>'
+            f'<p class="sub" style="margin:0 0 12px">최근 4주 답 {a["t"]}개에서 AI가 더 자주 말한 쪽을 누르세요. 실마리는 공연 표에 붙은 웃돈입니다.</p>'
             f'<div class="opts">{opt("a", a)}{opt("b", b)}</div>')
 
 
@@ -70,11 +70,15 @@ def build_quiz(c):
     if not first:
         return ""
     miss = sum(1 for d in duels if d["miss"])
+    # 장르 단추: 한 판(다섯 문제)을 채울 만큼 문제가 있는 장르만 낸다. 고른 장르에 따라 문제가 달라진다.
+    per = collections.Counter(x["g"] for x in duels + counts)
+    chips = "".join(f'<button type="button" data-genre="{esc(g)}" aria-pressed="false">{esc(g)}</button>' for g, n in per.most_common() if n >= 5)
+    pick = (f'<div class="pick" id="qgenre" role="group" aria-label="문제 장르 고르기"><button type="button" data-genre="" aria-pressed="true">전체</button>{chips}</div>' if chips else "")
     return f"""<section class="quiz" id="quiz" aria-label="맞히기 게임" data-first="{esc(first['qs'])}|{esc(first['a']['n'])}|{esc(first['b']['n'])}">
 <h1>표는 뜨거운데 AI는 말하지 않는 가수, 맞혀 보세요</h1>
-<p class="lede">AI 6곳의 이번 주 실제 답으로 만든 다섯 문제입니다. 표가 더 뜨거운 가수를 AI가 덜 말한 문제가 이번 주에 {miss}개 있습니다.</p>
 <div class="qbox" id="qbox" aria-live="polite">{quiz_static(first, c.week)}</div>
 <div id="qstate" aria-live="polite"></div>
-<noscript><p class="state">문제 풀기는 스크립트가 켜져 있어야 움직입니다. 아래 <a href="#rank">전체 표</a>에서 답을 볼 수 있습니다.</p></noscript>
-<p class="hint" id="qbest">문제는 GenRank 값이 바뀌는 주마다 새로 나옵니다. 이 기기에 이번 주 내 최고 점수를 남겨 둡니다.</p>
+{pick}
+<noscript><p class="state">문제 풀기는 스크립트가 켜져 있어야 움직입니다. <a href="artists.html#rank">가수 자료의 전체 표</a>에서 답을 볼 수 있습니다.</p></noscript>
+<p class="hint" id="qbest">AI 6곳의 {esc(c.week)} 주 실제 답으로 만든 다섯 문제입니다. 표가 더 뜨거운 가수를 AI가 덜 말한 문제가 이번 주에 {miss}개 있습니다. 문제는 GenRank 값이 바뀌는 주마다 새로 나오고, 이 기기에 이번 주 내 최고 점수를 남겨 둡니다.</p>
 </section><script src="quiz.js" defer></script>"""

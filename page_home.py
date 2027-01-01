@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""첫 화면(index.html): 가수 찾기 칸, 여는 순간, 사례 칸, 산점도, 지난주와 달라진 자리, 장르 거르기와 순위표, 매주 받아 보기."""
+"""첫 화면(index.html)은 맞히기 게임만 싣고, 가수 자료 쪽(artists.html)에 가수 찾기 칸, 여는 순간, 사례 칸, 산점도, 지난주와 달라진 자리, 장르 거르기와 순위표, 매주 받아 보기."""
 from sitelib import *
 
 
@@ -63,21 +63,20 @@ def build_home(c):
 <div id="found" aria-live="polite">{result_card(lead, gen, prev_week)}</div>
 <noscript><p class="state">이름 찾기는 스크립트가 켜져 있어야 움직입니다. 아래 <a href="#rank">전체 표</a>에서 가수를 골라 보세요.</p></noscript>
 <p class="hint">찾은 가수를 저장해 두면, 다음에 열 때 이 화면 맨 위에 그 주의 자리와 지난번과 달라진 점이 먼저 보입니다. 값은 매주 월요일에서 수요일 사이에 바뀝니다.</p></form>"""
-    when = f"""<div class="cols" style="margin-top:14px"><div class="box"><h3>예매에 실패한 날의 팬</h3><p>표는 못 구했는데 AI에게 물으면 내 가수 이름이 나오지 않을 때 엽니다. 이름을 찾아 AI 6곳의 답을 확인하고, 공유 카드를 팬 모임에 올립니다.</p></div>
-<div class="box"><h3>컴백 주 월요일의 기획사와 마케터</h3><p>주간 보고 전에 어느 AI가 우리 가수를 빼먹는지, 지난주보다 자리가 움직였는지 봅니다. AI가 읽는 글은 <a href="sources.html">AI가 읽는 출처</a>에 있습니다.</p></div></div>"""
+    when = f"""<div class="cols" style="margin-top:14px"><div class="box"><h3>예매에 실패한 날의 팬</h3><p>표는 못 구했는데 AI에게 물으면 내 가수 이름이 나오지 않을 때 엽니다. 다섯 문제를 풀어 내 가수가 얼마나 빠져 있는지 보고, 점수를 팬 모임에 올려 견줍니다.</p></div>
+<div class="box"><h3>컴백 주 월요일의 기획사와 마케터</h3><p>주간 보고 전에 문제를 풀며 우리 가수가 어느 질문에서 빠지는지 보고, <a href="artists.html">가수 자료</a>에서 지난주보다 자리가 움직였는지 확인합니다. AI가 읽는 글은 <a href="sources.html">AI가 읽는 출처</a>에 있습니다.</p></div></div>"""
     alarm = f"""<h2 id="again">매주 달라진 값 받아 보기</h2><p class="sub">AI의 답은 매주 바뀝니다. 새 값이 올라오면 받아 볼 수 있습니다.</p><div class="next">
 <a href="feed.xml"><b>피드로 받기</b><span>피드 읽는 앱에 이 주소를 넣으면 주마다 달라진 자리를 받습니다.</span></a>
 <a href="weekly.ics" download><b>달력에 넣기</b><span>매주 수요일 아침에 확인하도록 달력 일정을 넣습니다.</span></a>
 <a href="#finder"><b>내 가수 저장하기</b><span>저장한 가수는 다음에 열 때 맨 위에 먼저 보입니다.</span></a></div>"""
-    body = f"""<div id="mine"></div>{c.quiz}<section class="hero">
-<h2 style="margin-top:0">내 가수는 AI에 몇 번 나올까</h2>
+    body = f"""<div id="mine"></div><section class="hero">
+<h1 class="small">내 가수는 AI에 몇 번 나올까</h1>
 {finder}
 <div class="kicker" style="margin-top:30px">{esc(hero_q)}</div>
 <p class="h1">AI에게 <span class="ai">{lead['trials']}번</span> 물었습니다.<br>{esc(josa(lead['artist'], '은는'))} <span class="ai">{lead['mentions']}번</span> 나왔습니다.<br>같은 때 표는 최고 <span class="hot">{up_int(lead['max'])}배</span>에 불렸습니다.</p>
 <p>AI가 말하지 않는 가수의 표에도 웃돈이 붙습니다. 재판매 글이 많이 올라온 가수 {len(rows)}명을 AI 6곳의 추천과 맞대어, AI가 아직 말하지 않는 인기를 찾아냅니다.</p>
 <div class="pair"><div class="big hot"><div class="n">{lead['listings']:,}건</div><div class="l">{esc(lead['artist'])} 공연 표에 정가의 1.5배 이상을 부른 재판매 글. 중앙값 {lead['median']}배</div></div>
 <div class="big ai"><div class="n">{lead['genre_rank']}위</div><div class="l">AI 추천 <a href="{GR}/c/{q(lead['genre_key'])}">{esc(lead['genre'])} {lead['genre_total']}팀</a> 중 <a href="{GR}/e/{q(lead['ai_slug'])}">{esc(lead['artist'])}</a>의 자리</div></div></div>
-{when}
 </section>
 <h2>AI는 이렇게 답했습니다</h2><p class="sub">순위표가 아니라 실제 답을 봅니다. {case_sub}</p>
 {case_html}
@@ -92,8 +91,19 @@ def build_home(c):
 <h2>AI도 아는 인기</h2><p class="sub">재판매 글도 많고 AI도 앞에서 말하는 가수입니다.</p><div class="names">{agree_html}</div>
 {alarm}
 <p class="sub" style="margin-top:28px">{period} 올라온 재판매 글을 봤습니다. <a href="method.html">어떻게 쟀나</a></p>"""
-    desc0 = None
-    desc = f"AI에게 {lead['trials']}번 물어 {lead['mentions']}번 나온 {lead['artist']}, 표는 최고 {up_int(lead['max'])}배. 표가 뜨거운 가수 {len(rows)}명을 AI 6곳의 이번 주 답으로 푸는 다섯 문제 맞히기."
-    (SITE / "index.html").write_text(page(f"{NAME}: 표는 뜨거운데 AI는 말하지 않는 가수 맞히기", desc, body, "index.html", image=f"card/{lead['slug']}.png"), encoding="utf-8")
+    desc = f"AI에게 {lead['trials']}번 물어 {lead['mentions']}번 나온 {lead['artist']}, 표는 최고 {up_int(lead['max'])}배. 표가 뜨거운 가수 {len(rows)}명을 AI 6곳의 추천과 맞대 본 자료."
+    (SITE / "artists.html").write_text(page(f"가수 {len(rows)}명 자료: 표 열기와 AI 추천 | {NAME}", desc, body, "artists.html", image=f"card/{lead['slug']}.png"), encoding="utf-8")
+    pages.append("artists.html")
+    # 첫 화면은 맞히기 게임만 둔다. 표, 산점도, 찾기 칸은 위의 artists.html 에 있다.
+    more = f"""<h2>문제의 답이 궁금하면</h2><div class="next">
+<a href="artists.html"><b>가수 {len(rows)}명 자료</b><span>문제에 나온 가수를 찾아 AI 6곳이 각각 몇 번 말했는지 봅니다.</span></a>
+<a href="sources.html"><b>AI가 읽는 출처</b><span>AI가 답의 근거로 든 매체를 봅니다.</span></a>
+<a href="weekly.ics" download><b>다음 주 문제 달력에 넣기</b><span>GenRank 값이 바뀌는 주마다 문제가 새로 나옵니다.</span></a></div>"""
+    home = f"""{c.quiz}<div id="mine"></div>
+<h2>누가 언제 푸나</h2>{when}
+{more}
+<p class="sub" style="margin-top:28px">{period} 올라온 재판매 글과 <a href="{GR}/c/content-music">GenRank 음악 아티스트 순위</a> {esc(WEEK)} 주 측정으로 문제를 만듭니다. <a href="method.html">어떻게 쟀나</a></p>"""
+    hdesc = f"표는 뜨거운데 AI는 말하지 않는 가수를 맞히는 다섯 문제. AI 6곳의 {WEEK} 주 실제 답과 공연 표 재판매 글 {len(rows)}명분으로 매주 새로 만듭니다."
+    (SITE / "index.html").write_text(page(f"{NAME}: 표는 뜨거운데 AI는 말하지 않는 가수 맞히기", hdesc, home, "index.html", image=f"card/{lead['slug']}.png"), encoding="utf-8")
     pages.append("index.html")
     c.moved, c.prev_week = moved, prev_week

@@ -79,7 +79,7 @@ def build_artists(c):
 <a href="{GR}/proposals"><b>GenRank에 질문 제안하기</b><span>이 가수가 나올 만한 질문이 지수에 없다면 제안할 수 있습니다.</span></a>
 <a href="{gr_url}"><b>GenRank에서 매주 확인하기</b><span>AI의 답은 매주 바뀝니다. 다음 주 자리를 확인하세요.</span></a>
 <a href="https://ent.kocca.kr/"><b>웃돈 붙은 표 신고하기</b><span>표는 공식 예매처에서 사고, 정가보다 비싼 재판매는 신고할 수 있습니다.</span></a></div>
-<div class="cta"><a class="btn" href="../index.html#rank">가수 {len(rows)}명 전체</a></div>"""
+<div class="cta"><a class="btn" href="../artists.html#rank">가수 {len(rows)}명 전체</a></div>"""
         desc = f"{r['artist']} AI 추천 순위: {ai_text(r)}. 표 재판매 글 {r['listings']:,}건, 최고 {up_int(r['max'])}배. GPT, Claude, Gemini, 네이버 AI가 각각 어떻게 답했는지 봅니다."
         path = f"a/{r['slug']}.html"
         (SITE / path).write_text(page(f"{r['artist']} AI 추천 순위와 실제 인기 | {NAME}", desc, body, path, depth=1, image=f"card/{r['slug']}.png" if has_card else None), encoding="utf-8")
