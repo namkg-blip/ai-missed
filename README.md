@@ -4,7 +4,7 @@
 표가 뜨거웠던 가수 55명을 GenRank.com 지수(AI 6곳의 추천)와 맞대어 매주 다섯 문제를 새로 냅니다.
 
 - 사이트: https://namkg-blip.github.io/ai-missed/
-- 시연 영상(2분 23초): https://youtu.be/etlbFLFddIE
+- 시연 영상(2분 28초): https://youtu.be/q8SICXuRDS4
 
 출처: GenRank.com
 
