@@ -60,7 +60,7 @@
       .then(function (d) {
         finish();
         if (!d || !d.duels || !d.duels.length) {   // 문제가 없는 주
-          state('이번 주에는 낼 문제가 없습니다. 아래 전체 표에서 가수를 골라 보세요.');
+          state('이번 주에는 낼 문제가 없습니다. 위 메뉴의 가수 자료에서 가수를 골라 보세요.');
           return;
         }
         Q = d; state(''); start(true);
@@ -68,7 +68,7 @@
       })
       .catch(function () {
         finish();
-        state('문제를 불러오지 못했습니다. 연결을 확인한 뒤 다시 불러오거나 아래 전체 표에서 골라 보세요.', true);
+        state('문제를 불러오지 못했습니다. 연결을 확인한 뒤 다시 불러오거나 위 메뉴의 가수 자료에서 골라 보세요.', true);
       });
   }
 
@@ -125,7 +125,7 @@
   function line(s) {
     var pct = Math.round(100 * s.m / s.t);
     return '<div class="rv"><b><a href="a/' + encodeURIComponent(s.s) + '.html">' + esc(s.n) + '</a></b>' +
-      '<div class="bar ai"><i style="width:' + pct + '%"></i></div><div class="cap">AI ' + s.t + '번 중 ' + s.m + '번</div>' +
+      '<div class="bar ai"><i style="width:' + pct + '%"></i></div><div class="cnt">AI ' + s.t + '번 중 <strong>' + s.m + '번</strong></div>' +
       '<div class="cap">재판매 글 ' + num(s.l) + '건, 최고 ' + s.max + '배' +
       (s.e ? ' <a class="gl" href="' + GR + '/e/' + encodeURIComponent(s.e) + '">GenRank에서 보기</a>' : '') + '</div></div>';
   }
@@ -163,7 +163,7 @@
     var h = '<div class="kicker">' + esc(Q.week) + ' 주 결과</div><p class="score"><b>' + right + '</b> / ' + round.length + '</p>' +
       '<p class="qq">표가 더 뜨거운 가수를 AI가 덜 말한 문제가 ' + missSeen + '개 있었고, 그중 ' + missRight + '개를 맞혔습니다.</p>' +
       '<p class="nextstep">다음 할 일: ' +
-      (missRight < missSeen ? '틀린 문제의 가수를 아래에서 찾아 AI 6곳이 각각 어떻게 답했는지 봅니다. ' : 'AI보다 먼저 아는 편입니다. 결과를 공유해 다른 팬과 견줘 봅니다. ') +
+      (missRight < missSeen ? '틀린 문제의 가수를 내 가수 찾기에서 찾아 AI 6곳이 각각 어떻게 답했는지 봅니다. ' : 'AI보다 먼저 아는 편입니다. 결과를 공유해 다른 팬과 견줘 봅니다. ') +
       '내 가수가 AI에 덜 나온다면 저장해 두고 다음 주에 자리가 움직이는지 봅니다.</p>' +
       '<div class="cta"><button class="btn fill" type="button" data-share="' + esc(text) + '" data-url="' + esc(location.origin + location.pathname) + '">결과 공유</button>' +
       '<button class="btn" type="button" id="qagain">다른 문제로 한 판 더</button><a class="btn" href="artists.html#finder">내 가수 찾기</a><a class="btn" href="weekly.ics" download>다음 주 문제 달력에 넣기</a></div>' +

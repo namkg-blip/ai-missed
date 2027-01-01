@@ -149,6 +149,10 @@ footer{margin:64px 0 40px;padding-top:18px;border-top:1px solid var(--line);font
 .rv{padding:10px 0;border-top:1px solid var(--line)}
 .rv b{font-size:17px}
 .rv .bar{margin:6px 0 4px}
+/* 답의 알맹이인 AI 언급 횟수는 파랑으로 크게, 표 쪽 숫자는 그 아래 작게 */
+.rv .cnt{font-size:16px;font-weight:700;color:var(--ai);font-variant-numeric:tabular-nums;line-height:1.3}
+.rv .cnt strong{font-size:24px;font-weight:900;letter-spacing:-.02em}
+.rv .cap{font-size:13px}
 .score{font-size:22px;margin:6px 0;font-weight:700}
 .score b{font-size:64px;font-weight:900;letter-spacing:-.04em;color:var(--hot)}
 
