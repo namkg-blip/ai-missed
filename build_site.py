@@ -7,6 +7,7 @@ API 를 부르지 않는다. 사용: python -X utf8 build_site.py   (배포 주�
 - page_home.py    첫 화면
 - page_artist.py  가수 쪽(가수마다 따로 열리는 주소)
 - page_misc.py    출처 쪽, 방법 쪽, data.json, feed.xml, weekly.ics
+- page_findings.py 이번 주 찾은 것(findings.html)과 첫 화면 요약 칸
 - page_quiz.py    첫 화면 맞히기 게임의 문제 묶음(quiz.json)   assets/quiz.js  게임 화면 스크립트
 - assets/app.js   화면 스크립트(찾기, 저장, 상태 알림)   assets/style.css  화면 모양(휴대폰 배치 포함)
 """
@@ -18,6 +19,7 @@ from page_home import build_home
 from page_quiz import build_quiz
 from page_artist import build_artists
 from page_misc import build_sources, build_method, build_outputs
+from page_findings import build_findings
 
 
 def main():
@@ -50,6 +52,7 @@ def main():
     c = types.SimpleNamespace(tickets=tickets, gen=gen, rows=rows, ranked=ranked, unranked=unranked, agree=agree, lead=lead,
                               period=period, said=said, pages=pages, site=SITE, week=WEEK)
     c.quiz = build_quiz(c)  # 첫 화면 맞히기 게임과 quiz.json
+    c.found = build_findings(c)  # 이번 주 찾은 것(findings.html)과 첫 화면 요약 칸
     build_home(c)
     build_artists(c)
     dom = build_sources(c)
@@ -64,7 +67,7 @@ def main():
         urls = "".join(f"<url><loc>{BASE_URL}/{q(p)}</loc><lastmod>{WEEK}</lastmod></url>" for p in pages)
         (SITE / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>', encoding="utf-8")
     (SITE / "robots.txt").write_text(robots, encoding="utf-8")
-    need = ["index.html", "artists.html", "sources.html", "method.html", "style.css", "app.js", "quiz.js", "quiz.json", "data.json", "feed.xml", "weekly.ics"] + [f"a/{r['slug']}.html" for r in rows]
+    need = ["index.html", "artists.html", "sources.html", "method.html", "findings.html", "style.css", "app.js", "quiz.js", "quiz.json", "data.json", "feed.xml", "weekly.ics"] + [f"a/{r['slug']}.html" for r in rows]
     lost = [p for p in need if not (SITE / p).exists() or (SITE / p).stat().st_size < 200]
     if lost:
         raise SystemExit(f"빌드 검사 실패: {lost[:5]}")

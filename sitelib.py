@@ -197,7 +197,7 @@ def page(title, desc, body, path, depth=0, image=None, up=None):
 <link rel="alternate" type="application/atom+xml" title="{NAME} 주간 갱신" href="{up}feed.xml">
 <link rel="icon" href="{FAVICON}"><link rel="stylesheet" href="{up}style.css"><script src="{up}app.js" defer></script></head>
 <body data-up="{up}" data-week="{esc(WEEK)}"><div class="wrap">
-<header class="top"><a class="logo" href="{up}index.html">AI가 <b>놓친 인기</b></a><nav><a href="{up}index.html">맞히기</a><a href="{up}artists.html">가수 자료</a><a href="{up}sources.html">AI가 읽는 출처</a><a href="{up}method.html">어떻게 쟀나</a></nav></header>
+<header class="top"><a class="logo" href="{up}index.html">AI가 <b>놓친 인기</b></a><nav><a href="{up}index.html">맞히기</a><a href="{up}findings.html">찾은 것</a><a href="{up}artists.html">가수 자료</a><a href="{up}sources.html">AI가 읽는 출처</a><a href="{up}method.html">어떻게 쟀나</a></nav></header>
 <main>
 <div id="notice"></div>
 {body}

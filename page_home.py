@@ -100,10 +100,11 @@ def build_home(c):
 <a href="sources.html"><b>AI가 읽는 출처</b><span>AI가 답의 근거로 든 매체를 봅니다.</span></a>
 <a href="weekly.ics" download><b>다음 주 문제 달력에 넣기</b><span>GenRank 값이 바뀌는 주마다 문제가 새로 나옵니다.</span></a></div>"""
     home = f"""{c.quiz}<div id="mine"></div>
+{c.found}
 <h2>누가 언제 푸나</h2>{when}
 {more}
 <p class="sub" style="margin-top:28px">{period} 올라온 재판매 글과 <a href="{GR}/c/content-music">GenRank 음악 아티스트 순위</a> {esc(WEEK)} 주 측정으로 문제를 만듭니다. <a href="method.html">어떻게 쟀나</a></p>"""
-    hdesc = f"표는 뜨거운데 AI는 말하지 않는 가수를 맞히는 다섯 문제. AI 6곳의 {WEEK} 주 실제 답과 공연 표 재판매 글 {len(rows)}명분으로 매주 새로 만듭니다."
+    hdesc = f"표를 보고 AI의 답을, AI의 답을 보고 표값을 맞히는 다섯 문제. 표는 뜨거운데 AI는 말하지 않는 가수를 찾습니다. AI 6곳의 {WEEK} 주 실제 답과 공연 표 재판매 글 {len(rows)}명분으로 매주 새로 만듭니다."
     (SITE / "index.html").write_text(page(f"{NAME}: 표는 뜨거운데 AI는 말하지 않는 가수 맞히기", hdesc, home, "index.html", image=f"card/{lead['slug']}.png"), encoding="utf-8")
     pages.append("index.html")
     c.moved, c.prev_week = moved, prev_week
